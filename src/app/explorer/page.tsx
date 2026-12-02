@@ -191,7 +191,7 @@ function ExplorerInner() {
 function ExplorerFallback() {
   return (
     <div className="min-h-screen flex items-center justify-center" style={{ background: 'var(--bg)' }}>
-      <span className="w-8 h-8 border-2 border-indigo-400/30 border-t-indigo-400 rounded-full animate-spin" />
+      <span className="w-8 h-8 border-2 border-[#aeb8f2]/25 border-t-[#aeb8f2] rounded-full animate-spin" />
     </div>
   );
 }

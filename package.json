@@ -12,10 +12,12 @@
     "db:studio": "npx prisma studio --config prisma.config.ts",
     "lint": "eslint",
     "optimize:bg": "node scripts/optimize-bg.mjs",
-    "optimize:logo": "node scripts/optimize-bg.mjs"
+    "optimize:logo": "node scripts/optimize-bg.mjs",
+    "typecheck": "tsc --noEmit"
   },
   "dependencies": {
     "@anthropic-ai/sdk": "^0.95.1",
+    "@number-flow/react": "^0.6.2",
     "@prisma/adapter-pg": "^7.8.0",
     "@prisma/client": "^7.8.0",
     "@radix-ui/react-tooltip": "^1.2.8",
@@ -26,6 +28,7 @@
     "class-variance-authority": "^0.7.1",
     "clsx": "^2.1.1",
     "jose": "^6.2.3",
+    "lenis": "^1.3.30",
     "lucide-react": "^1.14.0",
     "motion": "^12.40.0",
     "next": "16.2.6",

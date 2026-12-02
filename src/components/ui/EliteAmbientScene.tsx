@@ -28,7 +28,7 @@ export default function EliteAmbientScene() {
     const positions = new Float32Array(COUNT * 3);
     const colors = new Float32Array(COUNT * 3);
     const gold = new THREE.Color('#eab308');
-    const purple = new THREE.Color('#6366f1');
+    const purple = new THREE.Color('#8c9bc4');
 
     for (let i = 0; i < COUNT; i++) {
       positions[i * 3] = (Math.random() - 0.5) * 24;

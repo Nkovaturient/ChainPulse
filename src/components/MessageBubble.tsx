@@ -1,4 +1,5 @@
 'use client';
+import ChainMark from '@/components/brand/ChainMark';
 
 import type { ChatMessage } from '@/contexts/ChatContext';
 import { useChat } from '@/contexts/ChatContext';
@@ -43,19 +44,18 @@ export default function MessageBubble({ message, lang }: MessageBubbleProps) {
       <div className="flex items-start gap-2.5 max-w-full w-full">
         {/* Avatar */}
         <div
-          className="w-7 h-7 rounded-xl flex-shrink-0 flex items-center justify-center text-sm mt-0.5 text-white"
-          style={{ background: 'linear-gradient(135deg,#6366f1,#8b5cf6)' }}
+          className="mt-0.5 flex h-7 w-7 flex-shrink-0 items-center justify-center rounded-xl bg-[#334861] text-[#f7f8f1]"
         >
-          ⛓
+          <ChainMark className="h-3.5 w-3.5" strokeWidth={2} />
         </div>
 
         <div className="flex-1 min-w-0 space-y-3">
           {isPending ? (
             // Typing indicator
             <div className="flex items-center gap-1.5 px-4 py-3 rounded-2xl rounded-tl-sm glass-read">
-              <span className="w-1.5 h-1.5 rounded-full bg-indigo-400 animate-bounce" style={{ animationDelay: '0ms' }} />
-              <span className="w-1.5 h-1.5 rounded-full bg-indigo-400 animate-bounce" style={{ animationDelay: '150ms' }} />
-              <span className="w-1.5 h-1.5 rounded-full bg-indigo-400 animate-bounce" style={{ animationDelay: '300ms' }} />
+              <span className="w-1.5 h-1.5 rounded-full bg-[#aeb8f2] animate-bounce" style={{ animationDelay: '0ms' }} />
+              <span className="w-1.5 h-1.5 rounded-full bg-[#aeb8f2] animate-bounce" style={{ animationDelay: '150ms' }} />
+              <span className="w-1.5 h-1.5 rounded-full bg-[#aeb8f2] animate-bounce" style={{ animationDelay: '300ms' }} />
             </div>
           ) : (
             <>

@@ -1,7 +1,10 @@
 'use client';
 
-import { useRouter } from 'next/navigation';
+import Link from 'next/link';
+import { ArrowLeft, ShieldCheck } from 'lucide-react';
 import SiteFooter from '@/components/layout/SiteFooter';
+import { Wordmark } from '@/components/brand/ChainMark';
+import Reveal from '@/components/motion/Reveal';
 
 interface Props {
   children: React.ReactNode;
@@ -9,62 +12,92 @@ interface Props {
   subtitle: string;
 }
 
+const POINTS = [
+  { title: 'Read-only, always', copy: 'No wallet connection, no signing, no custody of anything.' },
+  { title: 'Sourced answers', copy: 'Every number carries the feed it came from and its window.' },
+  { title: 'Free to start', copy: 'No card and no subscription — upgrade only if you want more.' },
+];
+
 export default function AuthShell({ children, title, subtitle }: Props) {
-  const router = useRouter();
   return (
-    <div className="relative min-h-screen flex flex-col overflow-hidden">
-      {/* Background */}
-      <div className="hero-bg" />
-      <div className="hero-grid" />
-      <div className="orb orb-1" style={{ opacity: 0.35 }} />
-      <div className="orb orb-2" style={{ opacity: 0.3 }} />
-      <div className="orb orb-3" style={{ opacity: 0.25 }} />
+    <div className="surface-paper relative flex min-h-screen flex-col overflow-x-clip">
+      <div className="grain" aria-hidden />
 
-      {/* Nav */}
-      <nav className="relative z-10 flex items-center justify-between px-6 py-4 max-w-6xl mx-auto w-full">
-        <button
-          onClick={() => router.push('/')}
-          className="flex items-center gap-2 group"
-        >
-          <span className="text-xl">⛓</span>
-          <span className="font-bold text-white tracking-tight">ChainPulse</span>
-        </button>
-      </nav>
+      <header className="relative z-10">
+        <div className="shell flex items-center justify-between py-5">
+          <Link href="/" className="text-[#253241] transition-opacity hover:opacity-70" aria-label="ChainPulse home">
+            <Wordmark />
+          </Link>
+          <Link
+            href="/"
+            className="inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-[12px] font-medium text-[#5d6878] transition-colors hover:bg-[#253241]/5 hover:text-[#253241]"
+          >
+            <ArrowLeft className="h-3.5 w-3.5" strokeWidth={1.8} />
+            Back to site
+          </Link>
+        </div>
+      </header>
 
-      {/* Card */}
-      <main className="relative z-10 flex-1 flex items-center justify-center px-4 py-8 sm:py-12">
-        <div className="w-full max-w-md animate-fade-up">
-          {/* Glow border */}
-          <div className="relative">
-            <div
-              className="pointer-events-none absolute -inset-[1px] rounded-3xl opacity-60"
-              style={{
-                background: 'linear-gradient(135deg, rgba(99,102,241,.5), rgba(139,92,246,.4), rgba(6,182,212,.3))',
-                filter: 'blur(4px)',
-              }}
-            />
-            <div
-              className="relative rounded-3xl border border-white/10 p-8"
-              style={{
-                background: 'rgba(7,12,22,.85)',
-                backdropFilter: 'blur(24px)',
-                WebkitBackdropFilter: 'blur(24px)',
-                boxShadow: '0 0 0 1px rgba(255,255,255,.05), inset 0 1px 0 rgba(255,255,255,.07), 0 32px 64px rgba(0,0,0,.5)',
-              }}
-            >
-              {/* Header */}
-              <div className="text-center mb-8">
-                <div
-                  className="inline-flex items-center justify-center w-12 h-12 rounded-2xl mb-4 text-xl"
-                  style={{ background: 'linear-gradient(135deg, rgba(99,102,241,.3), rgba(139,92,246,.2))' }}
-                >
-                  ⛓
+      <main id="main" className="relative z-10 flex flex-1 items-stretch">
+        <div className="shell grid w-full grid-cols-1 gap-10 pb-14 pt-4 lg:grid-cols-12 lg:gap-14 lg:pt-8">
+          {/* Editorial aside */}
+          <aside className="auth-aside relative hidden overflow-hidden rounded-[20px] border border-[#e3e5da] p-9 lg:col-span-5 lg:flex lg:flex-col lg:justify-between">
+            <div className="paper-grid" aria-hidden />
+            <div className="relative">
+              <p className="eyebrow">Agentic crypto intelligence</p>
+              <h2 className="display-xl mt-5 text-[#253241]">
+                One surface for the
+                <span className="block font-serif-display font-normal italic text-[#334861]">
+                  whole chain.
+                </span>
+              </h2>
+              <p className="lede mt-5 max-w-sm">
+                Prices, whale moves, TVL, yields and sourced news — answered in the language you
+                asked, with citations.
+              </p>
+            </div>
+
+            <Reveal delay={0.1} y={14} blur={4}>
+              <ul className="relative mt-8 space-y-4 border-t border-[#dcded2] pt-6">
+                {POINTS.map((p) => (
+                  <li key={p.title} className="flex items-start gap-3">
+                    <ShieldCheck className="mt-0.5 h-4 w-4 shrink-0 text-[#334861]" strokeWidth={1.6} />
+                    <div>
+                      <p className="text-[13px] font-semibold tracking-[-0.01em] text-[#253241]">{p.title}</p>
+                      <p className="mt-0.5 text-[12px] leading-relaxed text-[#5f6a78]">{p.copy}</p>
+                    </div>
+                  </li>
+                ))}
+              </ul>
+              <p className="relative mt-6 font-mono text-[10px] uppercase tracking-[0.14em] text-[#5c6675]">
+                EN · हिं · বাং
+              </p>
+            </Reveal>
+          </aside>
+
+          {/* Form */}
+          <div className="flex items-center justify-center lg:col-span-7">
+            <div className="w-full max-w-[26rem]">
+              <Reveal y={16} blur={5}>
+                <div className="mb-7">
+                  <h1 className="display-lg text-[#253241]">{title}</h1>
+                  <p className="mt-1.5 text-[13px] text-[#5f6a78]">{subtitle}</p>
                 </div>
-                <h1 className="text-2xl font-bold text-white mb-1.5">{title}</h1>
-                <p className="text-sm" style={{ color: '#8892a4' }}>{subtitle}</p>
-              </div>
-
-              {children}
+                <div className="rounded-[18px] border border-[#e3e5da] bg-[#fdfdf8] p-6 shadow-[0_1px_0_rgba(255,255,255,.9)_inset,0_20px_50px_-36px_rgba(37,50,65,.4)] sm:p-7">
+                  {children}
+                </div>
+                <p className="mt-5 text-center text-[11px] leading-relaxed text-[#657082]">
+                  By continuing you agree to the{' '}
+                  <Link href="/terms" className="underline underline-offset-2 hover:text-[#253241]">
+                    terms
+                  </Link>{' '}
+                  and{' '}
+                  <Link href="/privacy" className="underline underline-offset-2 hover:text-[#253241]">
+                    privacy policy
+                  </Link>
+                  .
+                </p>
+              </Reveal>
             </div>
           </div>
         </div>

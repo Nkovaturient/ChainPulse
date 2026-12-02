@@ -3,7 +3,7 @@ import LegalPage from '@/components/legal/LegalPage';
 import { LEGAL_CONTACT_EMAIL, LEGAL_SITE_URL } from '@/lib/legal';
 
 export const metadata: Metadata = {
-  title: 'Shipping and Exchange — ChainPulse',
+  title: 'Shipping and Exchange',
   description: 'Shipping and exchange policy for ChainPulse.',
 };
 

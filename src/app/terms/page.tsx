@@ -11,7 +11,7 @@ import {
 } from '@/lib/legal';
 
 export const metadata: Metadata = {
-  title: 'Terms and Conditions — ChainPulse',
+  title: 'Terms and Conditions',
   description: 'Terms of use for ChainPulse crypto intelligence.',
 };
 

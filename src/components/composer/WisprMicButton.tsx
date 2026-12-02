@@ -31,10 +31,10 @@ export default function WisprMicButton({ value, onChange, disabled = false }: Pr
       disabled={disabled || state === 'processing'}
       title={isActive ? 'Stop dictation' : 'Voice input'}
       aria-label={isActive ? 'Stop dictation' : 'Voice input'}
-      className="absolute right-[7.5rem] top-1/2 -translate-y-1/2 w-9 h-9 rounded-xl flex items-center justify-center transition-all disabled:opacity-40 hover:bg-white/[.06]"
+      className="absolute right-[7.5rem] top-1/2 flex h-9 w-9 -translate-y-1/2 items-center justify-center rounded-xl transition-all hover:bg-[var(--bg-card2)] disabled:opacity-40"
       style={{
         color: isActive ? 'var(--accent3)' : 'var(--text-muted)',
-        background: isActive ? 'rgba(255,255,255,.06)' : 'transparent',
+        background: isActive ? 'var(--bg-card2)' : 'transparent',
       }}
     >
       <Mic size={16} className={isActive ? 'animate-pulse' : ''} />

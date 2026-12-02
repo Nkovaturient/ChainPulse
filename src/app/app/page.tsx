@@ -9,6 +9,7 @@ import SkeletonCard from '@/components/SkeletonCard';
 import AtmosphereBackground from '@/components/ui/AtmosphereBackground';
 import GlassDisc from '@/components/ui/GlassDisc';
 import AppHeader from '@/components/layout/AppHeader';
+import ChainMark from '@/components/brand/ChainMark';
 import { t } from '@/lib/translations';
 import { ChatProvider, useChat } from '@/contexts/ChatContext';
 import { usePlansModal } from '@/contexts/PlansModalContext';
@@ -51,7 +52,7 @@ function AppPageContent() {
   const tr = t(lang);
 
   return (
-    <div className="h-screen flex overflow-hidden relative">
+    <div className="relative flex h-screen overflow-hidden" data-lenis-prevent>
       <AtmosphereBackground variant="console" />
 
       {/* ── Sidebar ── */}
@@ -68,15 +69,15 @@ function AppPageContent() {
           onSidebarToggle={() => setSidebarOpen((v) => !v)}
           trustBanner={tr.trust_banner}
           extraControls={
-            <div className="flex items-center gap-1 rounded-xl glass-panel p-1">
+            <div className="flex items-center gap-0.5 rounded-full border border-[var(--border)] bg-[var(--bg-card)] p-1">
               {langs.map((l) => (
                 <button
                   key={l}
                   onClick={() => setLang(l)}
-                  className="px-2 py-0.5 rounded-lg text-xs font-medium transition-all"
+                  className="rounded-full px-2.5 py-1 text-[13px] font-medium transition-all"
                   style={{
                     background: lang === l ? 'var(--accent)' : 'transparent',
-                    color: lang === l ? '#fff' : 'var(--text-muted)',
+                    color: lang === l ? '#14151b' : 'var(--text-muted)',
                   }}
                 >
                   {langLabel(l)}
@@ -91,7 +92,7 @@ function AppPageContent() {
           <GlassDisc visible={messages.length === 0 && !isLoading} />
 
           {/* Message thread — scrolls independently */}
-          <div className="flex-1 overflow-y-auto relative">
+          <div className="relative min-h-0 flex-1 overflow-y-auto overscroll-contain" data-lenis-prevent>
             <div className="w-full max-w-3xl mx-auto px-4 pb-4">
               <ChatThread lang={lang} onHintClick={handleSubmit} />
             </div>
@@ -116,8 +117,8 @@ function AppPageContent() {
                   </span>
                   <button
                     onClick={() => openPlansModal('console_limit')}
-                    className="flex-shrink-0 font-semibold px-3 py-1 rounded-lg text-white"
-                    style={{ background: '#6366f1' }}
+                    className="flex-shrink-0 rounded-lg px-3 py-1 font-semibold text-white"
+                    style={{ background: '#334861' }}
                   >
                     Upgrade
                   </button>
@@ -152,7 +153,7 @@ function AppPageFallback() {
   return (
     <div className="min-h-screen flex flex-col" style={{ background: 'var(--bg)' }}>
       <header className="app-header sticky top-0 z-20 px-4 py-3 flex items-center justify-between gap-4">
-        <span className="text-xl">⛓</span>
+        <ChainMark className="h-5 w-5 text-[var(--text)]" />
       </header>
       <main className="flex-1 flex flex-col px-4 pt-8 space-y-4 max-w-2xl mx-auto w-full">
         <SkeletonCard />

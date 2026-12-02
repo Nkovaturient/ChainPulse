@@ -1,4 +1,5 @@
 'use client';
+import ChainMark from '@/components/brand/ChainMark';
 
 import { t } from '@/lib/translations';
 import type { Language } from '@/types';
@@ -14,16 +15,18 @@ export default function TrustBanner({ lang, setLang }: Props) {
   const labelFor = (l: Language) => (l === 'en' ? 'EN' : l === 'hi' ? 'हि' : 'বা');
 
   return (
-    <div className="w-full bg-slate-900 text-white text-xs py-1.5 px-4 flex items-center justify-between sticky top-0 z-50">
-      <span className="font-semibold tracking-tight">⛓ ChainPulse</span>
+    <div className="sticky top-0 z-50 flex w-full items-center justify-between border-b border-[var(--border)] bg-[var(--bg-card)] px-4 py-1.5 text-xs text-[var(--text)]">
+      <span className="inline-flex items-center gap-1.5 font-semibold tracking-tight">
+        <ChainMark className="h-4 w-4" /> ChainPulse
+      </span>
       <span className="opacity-70 hidden sm:inline">{tr.trust_banner}</span>
       <div className="flex gap-2">
         {langs.map((l) => (
           <button
             key={l}
             onClick={() => setLang(l)}
-            className={`px-2 py-0.5 rounded text-xs transition ${
-              lang === l ? 'bg-white text-slate-900' : 'opacity-50 hover:opacity-100'
+            className={`rounded px-2 py-0.5 text-xs transition ${
+              lang === l ? 'bg-[var(--text)] text-[var(--bg)]' : 'opacity-50 hover:opacity-100'
             }`}
           >
             {labelFor(l)}

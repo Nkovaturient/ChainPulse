@@ -93,8 +93,8 @@ function SignupForm() {
           <Field label="Email" type="email" value={email} onChange={setEmail} placeholder="you@example.com" />
           <Field label="Username" value={username} onChange={setUsername} placeholder="satoshi42" />
 
-          <div className="space-y-1.5">
-            <label className="block text-xs font-medium" style={{ color: '#8892a4' }}>Password</label>
+          <div>
+            <label className="field-label">Password</label>
             <div className="relative">
               <input
                 type={showPwd ? 'text' : 'password'}
@@ -102,13 +102,11 @@ function SignupForm() {
                 onChange={(e) => setPassword(e.target.value)}
                 placeholder="Min 8 characters"
                 required
-                className="w-full px-4 py-3 pr-12 rounded-xl text-sm text-white placeholder-white/20 border outline-none transition-all"
-                style={{ background: 'rgba(255,255,255,.05)', borderColor: 'rgba(255,255,255,.1)' }}
-                onFocus={(e) => (e.currentTarget.style.borderColor = 'rgba(99,102,241,.6)')}
-                onBlur={(e) => (e.currentTarget.style.borderColor = 'rgba(255,255,255,.1)')}
+                className="field-input pr-14"
+                autoComplete="new-password"
               />
               <button type="button" onClick={() => setShowPwd((v) => !v)}
-                className="absolute right-3 top-1/2 -translate-y-1/2 text-xs" style={{ color: '#8892a4' }}>
+                className="absolute right-3 top-1/2 -translate-y-1/2 font-mono text-[10px] uppercase tracking-[0.1em] text-[#5f6a78] transition-colors hover:text-[#253241]">
                 {showPwd ? 'Hide' : 'Show'}
               </button>
             </div>
@@ -116,13 +114,11 @@ function SignupForm() {
 
           {error && <ErrorBox msg={error} />}
 
-          <button type="submit" disabled={!email || !username || !password}
-            className="w-full py-3 rounded-xl font-semibold text-sm text-white transition-all disabled:opacity-40 mt-2"
-            style={{ background: 'linear-gradient(135deg, #6366f1, #8b5cf6)' }}>
+          <button type="submit" disabled={!email || !username || !password} className="btn-auth mt-1">
             Continue →
           </button>
 
-          <p className="text-center text-xs mt-4" style={{ color: '#8892a4' }}>
+          <p className="mt-2 text-center text-xs text-[#5f6a78]">
             Already have an account?{' '}
             <button
               type="button"
@@ -130,7 +126,7 @@ function SignupForm() {
                 const n = params.get('next');
                 router.push(n ? `/login?next=${encodeURIComponent(n)}` : '/login');
               }}
-              className="text-indigo-400 hover:text-indigo-300 font-medium transition-colors">
+              className="font-medium text-[#334861] underline underline-offset-2 transition-colors hover:text-[#253241]">
               Sign in
             </button>
           </p>
@@ -142,33 +138,23 @@ function SignupForm() {
           )}
 
           <div>
-            <p className="text-xs font-semibold text-white/70 mb-3 uppercase tracking-wider">
-              How do you describe yourself?
-            </p>
+            <p className="field-label mb-3">How do you describe yourself?</p>
             <div className="space-y-2">
               {ROLES.map((r) => (
                 <button
                   key={r.value}
                   type="button"
                   onClick={() => setRole(r.value)}
-                  className="w-full flex items-center gap-3 px-4 py-3.5 rounded-xl border text-left transition-all duration-200"
-                  style={{
-                    borderColor: role === r.value ? 'rgba(99,102,241,.6)' : 'rgba(255,255,255,.07)',
-                    background: role === r.value
-                      ? 'linear-gradient(135deg, rgba(99,102,241,.18), rgba(139,92,246,.12))'
-                      : 'rgba(255,255,255,.03)',
-                    transform: role === r.value ? 'scale(1.01)' : 'scale(1)',
-                    boxShadow: role === r.value ? '0 0 0 1px rgba(99,102,241,.3)' : 'none',
-                  }}
+                  className={`role-option ${role === r.value ? 'role-option--active' : ''}`}
+                  aria-pressed={role === r.value}
                 >
-                  <span className="text-xl flex-shrink-0">{r.icon}</span>
-                  <div className="flex-1 min-w-0">
-                    <div className="text-sm font-semibold text-white">{r.label}</div>
-                    <div className="text-[11px]" style={{ color: '#8892a4' }}>{r.hint}</div>
+                  <span className="shrink-0 text-lg">{r.icon}</span>
+                  <div className="min-w-0 flex-1">
+                    <div className="text-[13px] font-semibold text-[#253241]">{r.label}</div>
+                    <div className="text-[11px] text-[#5f6a78]">{r.hint}</div>
                   </div>
                   {role === r.value && (
-                    <span className="w-5 h-5 rounded-full flex items-center justify-center flex-shrink-0 text-[10px]"
-                      style={{ background: '#6366f1' }}>✓</span>
+                    <span className="flex h-4 w-4 shrink-0 items-center justify-center rounded-full bg-[#334861] text-[9px] text-[#f7f8f1]">✓</span>
                   )}
                 </button>
               ))}
@@ -177,7 +163,7 @@ function SignupForm() {
 
           {error && <ErrorBox msg={error} />}
 
-          <div className="flex gap-3">
+          <div className="flex gap-2">
             <button
               type="button"
               onClick={() => {
@@ -188,14 +174,13 @@ function SignupForm() {
                 setStep(1);
                 setError('');
               }}
-              className="flex-1 py-3 rounded-xl font-medium text-sm border transition-all"
-              style={{ borderColor: 'rgba(255,255,255,.1)', color: '#8892a4' }}>
+              className="btn btn-ghost flex-1 !h-12 !text-[13px]"
+            >
               ← Back
             </button>
             <button type="button" onClick={submit} disabled={!role || loading || (isOAuth && !username)}
-              className="flex-[2] py-3 rounded-xl font-semibold text-sm text-white transition-all disabled:opacity-40 flex items-center justify-center gap-2"
-              style={{ background: 'linear-gradient(135deg, #6366f1, #8b5cf6)' }}>
-              {loading && <span className="w-4 h-4 border-2 border-white/30 border-t-white rounded-full animate-spin" />}
+              className="btn-auth flex-[2]" style={{ width: 'auto' }}>
+              {loading && <span className="h-4 w-4 animate-spin rounded-full border-2 border-white/30 border-t-white" />}
               {loading ? 'Creating account…' : 'Create account'}
             </button>
           </div>
@@ -203,10 +188,16 @@ function SignupForm() {
       )}
 
       {/* Step indicator */}
-      <div className="flex items-center justify-center gap-2 mt-6">
+      <div className="mt-6 flex items-center justify-center gap-2">
         {[1, 2].map((s) => (
-          <div key={s} className="h-1 rounded-full transition-all duration-300"
-            style={{ width: step === s ? 20 : 6, background: step === s ? '#6366f1' : 'rgba(255,255,255,.15)' }} />
+          <div
+            key={s}
+            className="h-1 rounded-full transition-all duration-300"
+            style={{
+              width: step === s ? 20 : 6,
+              background: step === s ? '#334861' : '#dcded2',
+            }}
+          />
         ))}
       </div>
     </AuthShell>
@@ -217,7 +208,7 @@ function SignupFallback() {
   return (
     <AuthShell title="Create account" subtitle="Join ChainPulse — free, no wallet needed">
       <div className="flex justify-center py-12">
-        <span className="w-8 h-8 border-2 border-white/20 border-t-indigo-400 rounded-full animate-spin" />
+        <span className="h-7 w-7 animate-spin rounded-full border-2 border-[#e3e5da] border-t-[#334861]" />
       </div>
     </AuthShell>
   );
@@ -235,24 +226,16 @@ function Field({ label, type = 'text', value, onChange, placeholder }: {
   label: string; type?: string; value: string; onChange: (v: string) => void; placeholder: string;
 }) {
   return (
-    <div className="space-y-1.5">
-      <label className="block text-xs font-medium" style={{ color: '#8892a4' }}>{label}</label>
+    <div>
+      <label className="field-label">{label}</label>
       <input type={type} value={value} onChange={(e) => onChange(e.target.value)}
-        placeholder={placeholder} required
-        className="w-full px-4 py-3 rounded-xl text-sm text-white placeholder-white/20 border outline-none transition-all"
-        style={{ background: 'rgba(255,255,255,.05)', borderColor: 'rgba(255,255,255,.1)' }}
-        onFocus={(e) => (e.currentTarget.style.borderColor = 'rgba(99,102,241,.6)')}
-        onBlur={(e) => (e.currentTarget.style.borderColor = 'rgba(255,255,255,.1)')}
-      />
+        placeholder={placeholder} required className="field-input" />
     </div>
   );
 }
 
 function ErrorBox({ msg }: { msg: string }) {
   return (
-    <div className="rounded-xl px-4 py-3 text-xs text-red-300 border border-red-500/20"
-      style={{ background: 'rgba(239,68,68,.08)' }}>
-      {msg}
-    </div>
+    <div className="auth-error">{msg}</div>
   );
 }

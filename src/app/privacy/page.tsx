@@ -9,7 +9,7 @@ import {
 } from '@/lib/legal';
 
 export const metadata: Metadata = {
-  title: 'Privacy Policy — ChainPulse',
+  title: 'Privacy Policy',
   description: 'How ChainPulse collects and uses your data.',
 };
 

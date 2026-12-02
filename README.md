@@ -29,6 +29,41 @@ Most people juggling markets, staking, or “what moved on-chain today?” bounc
 
 ---
 
+### Design system (v2 — "editorial instrument")
+
+One token set drives two coherent surfaces, so marketing and product never drift apart.
+
+| Surface | Where | Canvas | Type voice |
+|---------|-------|--------|-----------|
+| **paper** | `/`, `/login`, `/signup`, legal, light theme of the app | warm `#f7f8f1`, ink `#253241`, hairline `#e3e5da`, action `#334861` | Sora display · Instrument Serif quotes · Geist UI |
+| **ink** | `/app`, `/explorer`, `/insider`, `/dashboard` | graphite `#14151b` → `#20222a`, periwinkle `#aeb8f2`, gold only for Elite | Geist UI · Sora headings |
+
+Applied with `.surface-paper` / default `:root` tokens in `src/app/globals.css`. The class names used by older components (`glass-panel`, `glass-read`, `composer-shell`, `card`, `app-header`) were kept and **retuned**, so surfaces restyle without a rewrite.
+
+**Type stack** (`src/app/layout.tsx`, all self-hosted by `next/font`): Sora (`--font-sora`, display), Instrument Serif (`--font-instrument`, editorial), Geist (`--font-geist`, UI/body), Geist Mono (`--font-geist-mono`, numbers/labels). Utilities: `.display-hero`, `.display-xl`, `.display-lg`, `.display-md`, `.lede`, `.serif-quote`, `.eyebrow`, `.num`.
+
+**Motion primitives** (`src/components/motion/` — write once, reuse everywhere):
+
+| Primitive | Job |
+|-----------|-----|
+| `SmoothScroll` | Lenis inertial scroll (~3kb); auto-pauses on body scroll-lock, resets on route change, off for reduced motion |
+| `Reveal` / `RevealGroup` / `revealItem` | fade + lift + de-blur on first view, staggering |
+| `SplitText` | masked per-word / per-char headline slide, SSR-safe, `aria-label` intact |
+| `Parallax` | spring-smoothed transform depth |
+| `Magnetic` | pointer-follow CTA lean (fine pointers only) |
+| `AnimatedNumber` | odometer price digits via `@number-flow/react`, plain-text fallback |
+
+**Deliberate package choices** (small, maintained, MIT): `motion` v12 (already the Framer Motion successor) + `lenis` + `@number-flow/react`. No GSAP, no chart library on marketing pages (the sparkline is ~40 lines of SVG), no UI kit — Tailwind v4 tokens plus CVA/`tailwind-merge` already in place. Everything respects `prefers-reduced-motion`.
+
+```
+src/components/motion/       scroll + reveal primitives
+src/components/marketing/    landing sections (Hero, Pipeline, Voices, …)
+src/components/brand/        ChainMark + Wordmark (SVG, no raster logo)
+src/hooks/useLivePrices.ts   shared 45s price feed
+```
+
+---
+
 ### Agent architecture
 
 ChainPulse runs two agent surfaces with shared doctrine (`src/lib/agent-prompts.ts`):

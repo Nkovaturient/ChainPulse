@@ -60,25 +60,19 @@ function PlanCard({
     <div
       className={cardClass}
       style={{
-        background: isElite
-          ? 'linear-gradient(160deg, rgba(234,179,8,.12) 0%, rgba(17,24,39,.6) 55%, rgba(161,161,170,.04) 100%)'
-          : isCurrent
-          ? 'linear-gradient(160deg, rgba(99,102,241,.14) 0%, rgba(17,24,39,.5) 100%)'
-          : isPremium
-          ? 'linear-gradient(160deg, rgba(99,102,241,.08) 0%, rgba(17,24,39,.45) 100%)'
-          : 'linear-gradient(160deg, rgba(255,255,255,.04) 0%, rgba(17,24,39,.4) 100%)',
+        background: 'var(--bg-card)',
         borderColor: isElite
-          ? 'rgba(234,179,8,.35)'
+          ? 'rgba(234,179,8,.45)'
           : isCurrent
-          ? 'rgba(99,102,241,.45)'
-          : 'rgba(255,255,255,.08)',
+          ? 'var(--accent)'
+          : 'var(--border)',
       }}
     >
       <div className="flex items-start justify-between gap-3">
         <div className="space-y-2">
           <div className="flex items-center gap-2">
-            {isElite && <Zap size={16} className="text-yellow-400" />}
-            {isPremium && <Sparkles size={15} className="text-indigo-300" />}
+            {isElite && <Zap size={16} className="insider-kicker" />}
+            {isPremium && <Sparkles size={15} style={{ color: 'var(--accent)' }} />}
             <p className="text-base font-bold tracking-tight" style={{ color: 'var(--text)' }}>
               {plan.name}
             </p>
@@ -95,7 +89,7 @@ function PlanCard({
         {isCurrent && (
           <span
             className="text-[11px] px-3 py-1 rounded-full font-semibold flex-shrink-0"
-            style={{ background: 'rgba(99,102,241,.25)', color: '#c7d2fe' }}
+            style={{ background: 'var(--bg-card2)', color: 'var(--text)', border: '1px solid var(--border)' }}
           >
             Current
           </span>
@@ -109,7 +103,7 @@ function PlanCard({
               className="mt-0.5 flex-shrink-0 w-5 h-5 rounded-full flex items-center justify-center"
               style={{ background: isElite ? 'rgba(234,179,8,.15)' : 'rgba(16,185,129,.12)' }}
             >
-              <Check size={11} className={isElite ? 'text-yellow-400' : 'text-emerald-400'} />
+              <Check size={11} className={isElite ? 'insider-kicker' : ''} style={isElite ? undefined : { color: 'var(--accent3)' }} />
             </span>
             {b}
           </li>
@@ -128,7 +122,7 @@ function PlanCard({
           style={{
             background: isElite
               ? 'linear-gradient(135deg, #eab308, #ca8a04 55%, #a16207)'
-              : 'linear-gradient(135deg, #6366f1, #8b5cf6 55%, #7c3aed)',
+              : 'linear-gradient(135deg, #334861, #4a6280 55%, #5b7594)',
           }}
         >
           {loading ? 'Opening checkout…' : `Get ${plan.name}`}
@@ -252,8 +246,8 @@ export default function PlansModal({ reason, onClose }: Props) {
       <div
         className="plans-modal-shell w-full max-w-6xl rounded-[2rem] overflow-hidden"
         style={{
-          background: 'linear-gradient(165deg, rgba(22,28,45,.97) 0%, rgba(12,16,28,.98) 100%)',
-          border: '1px solid rgba(255,255,255,.08)',
+          background: 'var(--bg)',
+          border: '1px solid var(--border)',
         }}
         onClick={(e) => e.stopPropagation()}
         role="dialog"
@@ -265,7 +259,7 @@ export default function PlansModal({ reason, onClose }: Props) {
             <p
               id="plans-modal-title"
               className="text-xs uppercase tracking-[0.22em] font-semibold"
-              style={{ color: '#a5b4fc' }}
+              style={{ color: 'var(--text-muted)' }}
             >
               ChainPulse Plans
             </p>
@@ -283,7 +277,7 @@ export default function PlansModal({ reason, onClose }: Props) {
                   </p>
                 )}
                 {status?.eliteExpiresAt && (
-                  <p className="text-xs" style={{ color: '#facc15', opacity: 0.85 }}>
+                  <p className="text-xs" style={{ color: 'var(--insider-chip-active)' }}>
                     Elite · expires {formatExpiry(status.eliteExpiresAt)}
                   </p>
                 )}
@@ -295,7 +289,7 @@ export default function PlansModal({ reason, onClose }: Props) {
             onClick={onClose}
             aria-label="Close plans"
             className="plans-close-btn w-10 h-10 rounded-2xl flex items-center justify-center flex-shrink-0"
-            style={{ background: 'rgba(255,255,255,.06)', color: 'var(--text-muted)' }}
+            style={{ background: 'var(--bg-card2)', color: 'var(--text-muted)' }}
           >
             <X size={18} />
           </button>

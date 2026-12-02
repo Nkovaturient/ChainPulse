@@ -12,7 +12,7 @@ interface Props {
 function apyColor(apy: number): string {
   if (apy > 20) return '#f59e0b';
   if (apy > 10) return '#10b981';
-  return '#6366f1';
+  return '#8c9bc4';
 }
 
 export default function StakingCard({ data, lang }: Props) {

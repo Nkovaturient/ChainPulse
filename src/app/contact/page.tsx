@@ -3,7 +3,7 @@ import LegalPage from '@/components/legal/LegalPage';
 import { LEGAL_CONTACT_EMAIL, LEGAL_OPERATOR, LEGAL_OPERATOR_NOTE, LEGAL_SITE_URL } from '@/lib/legal';
 
 export const metadata: Metadata = {
-  title: 'Contact Us — ChainPulse',
+  title: 'Contact Us',
   description: 'Contact ChainPulse support.',
 };
 

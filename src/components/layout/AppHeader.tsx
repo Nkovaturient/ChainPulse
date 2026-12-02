@@ -4,8 +4,13 @@ import { useRouter } from 'next/navigation';
 import { Zap } from 'lucide-react';
 import { useBillingStatus } from '@/hooks/useBillingStatus';
 import { useAuth } from '@/contexts/AuthContext';
+import ChainMark from '@/components/brand/ChainMark';
 import FeatureNav from '@/components/layout/FeatureNav';
-import LegacyAppHeader, { ThemeToggleButton, type AppSurface } from '@/components/layout/LegacyAppHeader';
+import LegacyAppHeader, {
+  SidebarToggleButton,
+  ThemeToggleButton,
+  type AppSurface,
+} from '@/components/layout/LegacyAppHeader';
 
 interface AppHeaderProps {
   surface: AppSurface;
@@ -18,6 +23,8 @@ interface AppHeaderProps {
   className?: string;
 }
 
+const PRODUCT_SURFACES: AppSurface[] = ['console', 'explorer', 'insider'];
+
 export default function AppHeader({
   surface,
   showSidebarToggle,
@@ -29,7 +36,7 @@ export default function AppHeader({
   className = '',
 }: AppHeaderProps) {
   const router = useRouter();
-  const { eliteActive } = useBillingStatus();
+  const { eliteActive, premiumActive, insiderAccess, loading: billingLoading } = useBillingStatus();
   const { user, logout } = useAuth();
 
   const handleSignOut = () => {
@@ -40,10 +47,61 @@ export default function AppHeader({
     void logout();
   };
 
+  if (PRODUCT_SURFACES.includes(surface)) {
+    const plan = eliteActive ? 'elite' : premiumActive ? 'premium' : null;
+    return (
+      <header className={['app-header app-header--product sticky top-0 z-30 flex-shrink-0', className].filter(Boolean).join(' ')}>
+        <div className="app-header__left flex min-w-0 items-center gap-2.5">
+          {showSidebarToggle && surface === 'console' && (
+            <SidebarToggleButton sidebarOpen={sidebarOpen} onSidebarToggle={onSidebarToggle} />
+          )}
+          <button
+            type="button"
+            onClick={() => router.push('/app')}
+            className="flex min-w-0 items-center gap-2 text-[var(--text)]"
+            aria-label="ChainPulse console"
+          >
+            <ChainMark className="h-6 w-6 shrink-0" />
+            <span className="hidden truncate text-[15px] font-semibold tracking-[-0.02em] sm:block">
+              ChainPulse
+            </span>
+          </button>
+        </div>
+
+        <div className="app-header__center">
+          <FeatureNav insiderLocked={!billingLoading && !insiderAccess} />
+        </div>
+
+        <div className="app-header__right flex items-center justify-end gap-2">
+          {extraControls}
+          {plan && (
+            <span className={['plan-chip', plan === 'elite' ? 'plan-chip--elite' : 'plan-chip--premium'].join(' ')}>
+              {plan === 'elite' && <Zap size={13} aria-hidden />}
+              {plan === 'elite' ? 'Elite' : 'Premium'}
+            </span>
+          )}
+          {user && (
+            <button
+              type="button"
+              onClick={() => router.push('/dashboard')}
+              className="hidden items-center gap-2 rounded-full border border-[var(--border)] bg-[var(--bg-card)] py-1 pl-1 pr-3 text-sm font-medium text-[var(--text)] transition-colors hover:bg-[var(--bg-card2)] sm:flex"
+            >
+              <span className="flex h-7 w-7 items-center justify-center rounded-full bg-[#334861] text-xs font-semibold text-white">
+                {user.username[0]?.toUpperCase()}
+              </span>
+              <span className="max-w-[9rem] truncate">{user.username}</span>
+            </button>
+          )}
+          <ThemeToggleButton />
+        </div>
+      </header>
+    );
+  }
+
   const headerClass = [
     'app-header flex-shrink-0 z-20 px-4 py-3 gap-4 relative',
     eliteActive ? 'app-header--elite' : 'flex items-center justify-between',
-    surface === 'dashboard' ? 'sticky top-0 z-50 px-5' : '',
+    'sticky top-0 z-50 px-5',
     className,
   ].filter(Boolean).join(' ');
 
@@ -66,73 +124,41 @@ export default function AppHeader({
   return (
     <header className={headerClass}>
       <div className="app-header__left flex items-center gap-2">
-        {showSidebarToggle && surface === 'console' && (
-          <button
-            onClick={onSidebarToggle}
-            className="w-8 h-8 rounded-xl flex items-center justify-center glass-panel transition-all hover:opacity-80"
-            style={{ color: 'var(--text-muted)' }}
-            title={sidebarOpen ? 'Collapse sidebar' : 'Expand sidebar'}
-          >
-            {sidebarOpen ? (
-              <svg width="16" height="14" viewBox="0 0 16 14" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round">
-                <rect x="1" y="1" width="14" height="12" rx="2" />
-                <line x1="5" y1="1" x2="5" y2="13" />
-                <polyline points="9,5 7,7 9,9" />
-              </svg>
-            ) : (
-              <svg width="16" height="14" viewBox="0 0 16 14" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round">
-                <rect x="1" y="1" width="14" height="12" rx="2" />
-                <line x1="5" y1="1" x2="5" y2="13" />
-                <polyline points="7,5 9,7 7,9" />
-              </svg>
-            )}
-          </button>
-        )}
-        <button onClick={() => router.push(surface === 'dashboard' ? '/' : '/dashboard')} className="flex items-center gap-1.5">
-          <span className="font-bold tracking-tight text-sm hidden sm:block" style={{ color: 'var(--text)' }}>
-            ChainPulse
-          </span>
+        <button type="button" onClick={() => router.push('/')} className="flex items-center gap-2 text-[var(--text)]">
+          <ChainMark className="h-6 w-6" />
+          <span className="hidden text-[15px] font-semibold tracking-[-0.02em] sm:block">ChainPulse</span>
         </button>
-        <span
-          className="hidden md:flex items-center gap-1 text-[10px] px-2 py-0.5 rounded-full font-semibold"
-          style={{ background: 'rgba(234,179,8,.12)', color: '#facc15', border: '1px solid rgba(234,179,8,.2)' }}
-        >
-          <Zap size={10} /> Elite
+        <span className="plan-chip plan-chip--elite">
+          <Zap size={13} aria-hidden /> Elite
         </span>
       </div>
 
       <div className="app-header__center">
-        <FeatureNav />
+        <FeatureNav insiderLocked={false} />
       </div>
 
-      <div className="app-header__right flex items-center gap-2 justify-end">
-        
-        {user && surface !== 'dashboard' && (
+      <div className="app-header__right flex items-center justify-end gap-2">
+        {user && (
           <button
+            type="button"
             onClick={() => router.push('/dashboard')}
-            className="hidden sm:flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl glass-panel text-xs font-medium transition-all hover:opacity-80"
-            style={{ color: 'var(--text-muted)' }}
+            className="hidden items-center gap-2 rounded-full border border-[var(--border)] bg-[var(--bg-card)] py-1 pl-1 pr-3 text-sm font-medium text-[var(--text)] sm:flex"
           >
-            <span
-              className="w-5 h-5 rounded-full flex items-center justify-center text-[10px] font-bold text-white"
-              style={{ background: 'linear-gradient(135deg,#eab308,#ca8a04)' }}
-            >
-              {user.username[0].toUpperCase()}
+            <span className="flex h-7 w-7 items-center justify-center rounded-full bg-[#a16207] text-xs font-semibold text-white">
+              {user.username[0]?.toUpperCase()}
             </span>
-            <span className="hidden md:inline">{user.username}</span>
+            <span className="hidden max-w-[9rem] truncate md:inline">{user.username}</span>
           </button>
         )}
         {extraControls}
         <ThemeToggleButton />
-        {surface === 'dashboard' && (
-          <button
-            onClick={handleSignOut}
-            className="text-xs px-3 py-1.5 rounded-xl border transition-colors hover:opacity-80"
-            style={{ borderColor: 'var(--border)', color: 'var(--text-muted)', background: 'var(--bg-card2)' }}
-          >
-            Sign out
-          </button>
-        )}
+        <button
+          type="button"
+          onClick={handleSignOut}
+          className="rounded-lg border border-[var(--border)] bg-[var(--bg-card2)] px-3 py-1.5 text-sm text-[var(--text-muted)] transition-colors hover:text-[var(--text)]"
+        >
+          Sign out
+        </button>
       </div>
     </header>
   );

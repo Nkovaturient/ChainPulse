@@ -1,4 +1,5 @@
 'use client';
+import ChainMark from '@/components/brand/ChainMark';
 
 import { useEffect, useRef, useState } from 'react';
 import InlineComposer from '@/components/composer/InlineComposer';
@@ -89,7 +90,9 @@ export default function ExplorerChat({ address, lang }: Props) {
     <GlassPanel className="rounded-2xl overflow-hidden flex flex-col !p-0">
 
       <div className="px-4 py-3 flex items-center gap-2 border-b border-[var(--glass-border)]">
-        <div className="w-6 h-6 rounded-lg flex items-center justify-center text-white text-xs glass-cta !p-0">⛓</div>
+        <div className="flex h-6 w-6 items-center justify-center rounded-lg bg-[#334861] text-[#f7f8f1]">
+          <ChainMark className="h-3 w-3" strokeWidth={2} />
+        </div>
         <span className="text-xs font-semibold" style={{ color: 'var(--text-read)' }}>Ask about this wallet</span>
         <span className="ml-auto text-[10px] font-mono" style={{ color: 'var(--text-muted-read)' }}>
           Tools: native balance · txns · transfers
@@ -130,9 +133,9 @@ export default function ExplorerChat({ address, lang }: Props) {
             <div key={t.id} className="flex justify-start">
               {t.pending ? (
                 <div className="flex items-center gap-1.5 px-3 py-2 rounded-xl rounded-tl-sm glass-read">
-                  <span className="w-1.5 h-1.5 rounded-full bg-indigo-400 animate-bounce" style={{ animationDelay: '0ms' }} />
-                  <span className="w-1.5 h-1.5 rounded-full bg-indigo-400 animate-bounce" style={{ animationDelay: '150ms' }} />
-                  <span className="w-1.5 h-1.5 rounded-full bg-indigo-400 animate-bounce" style={{ animationDelay: '300ms' }} />
+                  <span className="w-1.5 h-1.5 rounded-full bg-[#aeb8f2] animate-bounce" style={{ animationDelay: '0ms' }} />
+                  <span className="w-1.5 h-1.5 rounded-full bg-[#aeb8f2] animate-bounce" style={{ animationDelay: '150ms' }} />
+                  <span className="w-1.5 h-1.5 rounded-full bg-[#aeb8f2] animate-bounce" style={{ animationDelay: '300ms' }} />
                 </div>
               ) : (
                 <div className="max-w-full px-3 py-2.5 rounded-xl rounded-tl-sm text-xs glass-read">

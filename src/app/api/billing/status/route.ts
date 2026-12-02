@@ -1,6 +1,7 @@
 import { NextResponse } from 'next/server';
 import { getSessionUser } from '@/lib/auth';
 import { prisma } from '@/lib/db';
+import { hasInsiderAccess } from '@/lib/insider/access';
 import { computeEntitlements, consoleMessageLimit, CONSOLE_WINDOW_HOURS } from '@/lib/tier';
 
 export const runtime = 'nodejs';
@@ -27,12 +28,14 @@ export async function GET() {
   });
 
   const limit = consoleMessageLimit(ent);
+  const insiderAccess = await hasInsiderAccess(session.sub);
 
   return NextResponse.json({
     premiumActive: ent.premiumActive,
     premiumExpiresAt: ent.premiumExpiresAt?.toISOString() ?? null,
     eliteActive: ent.eliteActive,
     eliteExpiresAt: ent.eliteExpiresAt?.toISOString() ?? null,
+    insiderAccess,
     quota: {
       used,
       limit,

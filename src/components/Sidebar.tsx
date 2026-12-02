@@ -2,7 +2,8 @@
 
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
-import { CircleX } from 'lucide-react';
+import { CircleX, MessageSquare, X } from 'lucide-react';
+import ChainMark from '@/components/brand/ChainMark';
 import { useChat } from '@/contexts/ChatContext';
 
 interface SidebarProps {
@@ -47,11 +48,9 @@ export default function Sidebar({ open, onClose }: SidebarProps) {
       {/* Header */}
       <div className="flex items-center justify-between px-4 py-4 flex-shrink-0 border-b border-[var(--glass-border)]">
         <div className="flex items-center gap-2">
-          <button onClick={() => router.push('/')} className="flex items-center gap-1.5 group">
-          <span className="text-base">⛓</span>
-          <span className="font-semibold text-sm tracking-tight" style={{ color: 'var(--text)' }}>
-            ChainPulse
-          </span>
+          <button type="button" onClick={() => router.push('/')} className="flex items-center gap-1.5 text-[var(--text)] transition-opacity hover:opacity-70">
+          <ChainMark className="h-4.5 w-4.5" />
+          <span className="text-sm font-semibold tracking-[-0.02em]">ChainPulse</span>
           </button>
         </div>
         {/* Mobile close button */}
@@ -60,7 +59,7 @@ export default function Sidebar({ open, onClose }: SidebarProps) {
           className="lg:hidden w-7 h-7 rounded-lg flex items-center justify-center transition-all hover:opacity-70"
           style={{ color: 'var(--text-muted)', background: 'var(--bg-card2)' }}
         >
-          ✕
+          <X className="h-3.5 w-3.5" strokeWidth={1.8} />
         </button>
       </div>
 
@@ -72,7 +71,7 @@ export default function Sidebar({ open, onClose }: SidebarProps) {
           style={{ color: 'var(--text-muted)' }}
         >
           <span className="w-5 h-5 rounded-md flex items-center justify-center text-white flex-shrink-0 text-sm leading-none"
-            style={{ background: 'linear-gradient(135deg,#6366f1,#8b5cf6)' }}>
+            style={{ background: 'linear-gradient(135deg,#334861,#4a6280)' }}>
             +
           </span>
           New chat
@@ -80,10 +79,10 @@ export default function Sidebar({ open, onClose }: SidebarProps) {
       </div>
 
       {/* Session list */}
-      <div className="flex-1 overflow-y-auto px-2 pb-4 space-y-0.5 min-h-0">
+      <div className="min-h-0 flex-1 space-y-0.5 overflow-y-auto overscroll-contain px-2 pb-4" data-lenis-prevent>
         {sessionsLoading && (
           <div className="flex justify-center py-6">
-            <span className="w-5 h-5 border-2 border-indigo-400/30 border-t-indigo-400 rounded-full animate-spin" />
+            <span className="w-5 h-5 border-2 border-[#aeb8f2]/25 border-t-[#aeb8f2] rounded-full animate-spin" />
           </div>
         )}
         {!sessionsLoading && sessions.length === 0 && (
@@ -102,13 +101,13 @@ export default function Sidebar({ open, onClose }: SidebarProps) {
             onKeyDown={(e) => e.key === 'Enter' && handleOpen(s.id)}
             className="w-full px-3 py-2.5 rounded-xl transition-all group flex items-start gap-2 cursor-pointer select-none"
             style={{
-              background: activeSessionId === s.id ? 'rgba(99,102,241,.12)' : 'transparent',
-              border: activeSessionId === s.id ? '1px solid rgba(6,182,212,.25)' : '1px solid transparent',
+              background: activeSessionId === s.id ? 'rgba(174,184,242,.10)' : 'transparent',
+              border: activeSessionId === s.id ? '1px solid rgba(174,184,242,.22)' : '1px solid transparent',
             }}
-            onMouseEnter={(e) => { (e.currentTarget as HTMLDivElement).style.background = 'rgba(99,102,241,.16)'; }}
-            onMouseLeave={(e) => { (e.currentTarget as HTMLDivElement).style.background = activeSessionId === s.id ? 'rgba(99,102,241,.12)' : 'transparent'; }}
+            onMouseEnter={(e) => { (e.currentTarget as HTMLDivElement).style.background = 'rgba(174,184,242,.14)'; }}
+            onMouseLeave={(e) => { (e.currentTarget as HTMLDivElement).style.background = activeSessionId === s.id ? 'rgba(174,184,242,.10)' : 'transparent'; }}
           >
-            <span className="text-xs mt-0.5 flex-shrink-0" style={{ color: 'var(--text-muted)', opacity: 0.5 }}>💬</span>
+            <MessageSquare className="mt-0.5 h-3 w-3 flex-shrink-0 text-[var(--text-muted)] opacity-50" strokeWidth={1.7} />
             <div className="flex-1 min-w-0">
               <p className="text-xs font-medium truncate leading-snug" style={{ color: 'var(--text)' }}>{s.title}</p>
               <p className="text-[10px] mt-0.5" style={{ color: 'var(--text-muted)', opacity: 0.6 }}>{formatDate(s.updatedAt)}</p>
@@ -121,7 +120,7 @@ export default function Sidebar({ open, onClose }: SidebarProps) {
               title="Delete"
             >
               {deletingId === s.id
-                ? <span className="w-3 h-3 border border-indigo-400/30 border-t-indigo-400 rounded-full animate-spin" />
+                ? <span className="w-3 h-3 border border-[#aeb8f2]/25 border-t-[#aeb8f2] rounded-full animate-spin" />
                 : <CircleX size={13} />}
             </button>
           </div>

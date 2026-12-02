@@ -41,14 +41,14 @@ export default function InsiderSessionSidebar({ open, onCloseMobile, onToggle }:
   };
 
   const panel = (
-    <div className="insider-session-sidebar flex flex-col h-full w-[280px] flex-shrink-0">
+    <div className="insider-session-sidebar flex h-full min-h-0 w-[280px] flex-shrink-0 flex-col overflow-hidden">
       <div
         className="flex items-center justify-between px-4 py-3 flex-shrink-0 border-b gap-2"
         style={{ borderColor: 'rgba(234,179,8,.12)' }}
       >
         <div className="flex items-center gap-1.5 min-w-0">
           <Zap size={12} className="text-yellow-400 flex-shrink-0" />
-          <span className="text-sm font-semibold" style={{ color: '#facc15' }}>
+          <span className="insider-kicker text-sm font-semibold">
             Chat history
           </span>
         </div>
@@ -80,7 +80,7 @@ export default function InsiderSessionSidebar({ open, onCloseMobile, onToggle }:
         </button>
       </div>
 
-      <div className="flex-1 overflow-y-auto px-2 pb-4 space-y-0.5 min-h-0">
+      <div className="min-h-0 flex-1 space-y-0.5 overflow-y-auto overscroll-contain px-2 pb-4" data-lenis-prevent>
         {sessionsLoading && (
           <div className="flex justify-center py-6">
             <span className="w-5 h-5 border-2 border-yellow-400/30 border-t-yellow-400 rounded-full animate-spin" />
@@ -105,7 +105,7 @@ export default function InsiderSessionSidebar({ open, onCloseMobile, onToggle }:
               activeSessionId === s.id ? 'insider-glow-card--selected' : '',
             ].join(' ').trim()}
           >
-            <span className="text-xs mt-0.5 flex-shrink-0" style={{ color: '#facc15', opacity: 0.6 }}>
+            <span className="insider-kicker mt-0.5 flex-shrink-0 text-xs" style={{ opacity: 0.75 }}>
               ⚡
             </span>
             <div className="flex-1 min-w-0">
@@ -163,18 +163,18 @@ export default function InsiderSessionSidebar({ open, onCloseMobile, onToggle }:
           top: 'var(--app-header-height, 3.25rem)',
           height: 'calc(100vh - var(--app-header-height, 3.25rem))',
           borderLeft: '1px solid rgba(234,179,8,.12)',
-          background: 'rgba(5,9,18,.97)',
+          background: 'var(--glass-bg-strong)',
           boxShadow: open ? '-8px 0 32px rgba(0,0,0,.35)' : 'none',
         }}
       >
         {panel}
       </div>
       <div
-        className="hidden lg:flex h-full flex-shrink-0 overflow-hidden transition-[width] duration-300 ease-in-out"
+        className="hidden h-full min-h-0 flex-shrink-0 overflow-hidden transition-[width] duration-300 ease-in-out lg:flex"
         style={{
           width: open ? '280px' : '0px',
           borderLeft: open ? '1px solid rgba(234,179,8,.12)' : 'none',
-          background: 'rgba(5,9,18,.55)',
+          background: 'var(--glass-bg-strong)',
         }}
       >
         {open && panel}
@@ -189,7 +189,7 @@ export function InsiderSidebarToggle({ open, onToggle }: { open: boolean; onTogg
       type="button"
       onClick={onToggle}
       className="w-7 h-7 rounded-lg flex items-center justify-center transition-all hover:opacity-70"
-      style={{ background: 'rgba(234,179,8,.08)', color: '#facc15' }}
+      style={{ background: 'rgba(234,179,8,.08)', color: 'var(--insider-chip-active)' }}
       title={open ? 'Hide chat history' : 'Show chat history'}
     >
       {open ? <PanelRightClose size={14} /> : <PanelRightOpen size={14} />}

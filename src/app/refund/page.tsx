@@ -8,7 +8,7 @@ import {
 } from '@/lib/legal';
 
 export const metadata: Metadata = {
-  title: 'Cancellation and Refund — ChainPulse',
+  title: 'Cancellation and Refund',
   description: 'Refund and cancellation policy for ChainPulse paid access.',
 };
 

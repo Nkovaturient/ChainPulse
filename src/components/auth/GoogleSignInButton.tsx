@@ -5,7 +5,7 @@ import { safePostAuthPath } from '@/lib/auth-redirect';
 
 function GoogleIcon() {
   return (
-    <svg width="18" height="18" viewBox="0 0 18 18" aria-hidden>
+    <svg width="17" height="17" viewBox="0 0 18 18" aria-hidden>
       <path
         fill="#4285F4"
         d="M17.64 9.2c0-.637-.057-1.251-.164-1.84H9v3.481h4.844a4.14 4.14 0 0 1-1.796 2.716v2.259h2.908c3.352-3.097 5.522-7.66 5.522-13.015z"
@@ -33,47 +33,26 @@ interface Props {
 
 export default function GoogleSignInButton({ next, disabled }: Props) {
   const [loading, setLoading] = useState(false);
-  const [error, setError] = useState('');
 
   const handleClick = () => {
     setLoading(true);
-    setError('');
     const dest = safePostAuthPath(next, '/dashboard');
     window.location.href = `/api/auth/google?next=${encodeURIComponent(dest)}`;
   };
 
   return (
-    <div className="space-y-2">
-      <button
-        type="button"
-        onClick={handleClick}
-        disabled={disabled || loading}
-        className="w-full py-3 rounded-xl font-medium text-sm text-white border transition-all disabled:opacity-40 flex items-center justify-center gap-3"
-        style={{
-          background: 'rgba(255,255,255,.05)',
-          borderColor: 'rgba(255,255,255,.1)',
-        }}
-        onMouseEnter={(e) => {
-          if (!loading && !disabled) {
-            e.currentTarget.style.borderColor = 'rgba(255,255,255,.2)';
-            e.currentTarget.style.background = 'rgba(255,255,255,.08)';
-          }
-        }}
-        onMouseLeave={(e) => {
-          e.currentTarget.style.borderColor = 'rgba(255,255,255,.1)';
-          e.currentTarget.style.background = 'rgba(255,255,255,.05)';
-        }}
-      >
-        {loading ? (
-          <span className="w-4 h-4 border-2 border-white/30 border-t-white rounded-full animate-spin" />
-        ) : (
-          <GoogleIcon />
-        )}
-        {loading ? 'Redirecting…' : 'Continue with Google'}
-      </button>
-      {error && (
-        <p className="text-xs text-red-300 text-center">{error}</p>
+    <button
+      type="button"
+      onClick={handleClick}
+      disabled={disabled || loading}
+      className="btn-oauth"
+    >
+      {loading ? (
+        <span className="h-4 w-4 animate-spin rounded-full border-2 border-[#c9ccbf] border-t-[#253241]" />
+      ) : (
+        <GoogleIcon />
       )}
-    </div>
+      {loading ? 'Redirecting…' : 'Continue with Google'}
+    </button>
   );
 }

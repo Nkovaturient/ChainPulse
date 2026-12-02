@@ -12,7 +12,7 @@ interface Props {
   report: WalletReport;
 }
 
-const COIN_COLORS = ['#6366f1', '#8b5cf6', '#0ea5e9', '#22c55e', '#f59e0b', '#ec4899', '#14b8a6', '#f97316', '#64748b'];
+const COIN_COLORS = ['#334861', '#7f8cae', '#9aa6c4', '#4a6280', '#b6a98a', '#8fa9a0', '#c9b8a3', '#6f7f96', '#a8aeba'];
 
 function fmtUsd(n: number): string {
   if (n >= 1_000_000) return `$${(n / 1_000_000).toFixed(2)}M`;

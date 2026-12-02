@@ -4,17 +4,17 @@ export const ELITE_COLORS = {
   goldBorder: 'rgba(234,179,8,.35)',
   goldBg: 'rgba(234,179,8,.12)',
   goldGlow: 'rgba(202,138,4,.28)',
-  purple: '#6366f1',
-  purpleGlow: 'rgba(99,102,241,.22)',
+  purple: '#aeb8f2',
+  purpleGlow: 'rgba(174,184,242,.22)',
 } as const;
 
 export const eliteCardStyle = {
-  background: 'linear-gradient(160deg, rgba(234,179,8,.12) 0%, rgba(17,24,39,.6) 55%, rgba(161,161,170,.04) 100%)',
+  background: 'linear-gradient(160deg, rgba(234,179,8,.16) 0%, var(--bg-card) 70%)',
   borderColor: ELITE_COLORS.goldBorder,
 } as const;
 
 export const eliteWelcomeStyle = {
-  background: 'linear-gradient(135deg, rgba(234,179,8,.14) 0%, rgba(99,102,241,.08) 100%)',
+  background: 'linear-gradient(135deg, rgba(234,179,8,.14) 0%, rgba(174,184,242,.08) 100%)',
   borderColor: 'rgba(234,179,8,.25)',
 } as const;
 

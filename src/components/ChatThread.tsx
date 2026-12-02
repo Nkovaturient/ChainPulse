@@ -1,4 +1,5 @@
 'use client';
+import ChainMark from '@/components/brand/ChainMark';
 
 import { useEffect, useRef } from 'react';
 import { useChat } from '@/contexts/ChatContext';
@@ -38,7 +39,7 @@ export default function ChatThread({ lang, onHintClick }: ChatThreadProps) {
   if (messages.length === 0) {
     return (
       <div className="relative flex flex-col items-center justify-center py-20 text-center z-[2]">
-        <div className="text-5xl mb-4 animate-fade-up" style={{ opacity: 0.5 }}>⛓</div>
+        <ChainMark className="mb-4 h-9 w-9 animate-fade-up text-[var(--text)] opacity-40" />
         <h3 className="text-base font-semibold mb-2 animate-fade-up delay-100" style={{ color: 'var(--text)' }}>
           Ask anything about crypto
         </h3>

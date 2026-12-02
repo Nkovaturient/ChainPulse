@@ -10,5 +10,7 @@ export interface BillingStatus {
   premiumExpiresAt: string | null;
   eliteActive: boolean;
   eliteExpiresAt: string | null;
+  /** Elite subscription or a redeemed Insider invite. */
+  insiderAccess: boolean;
   quota: BillingQuota;
 }

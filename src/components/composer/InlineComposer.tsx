@@ -59,10 +59,10 @@ export default function InlineComposer({
             disabled={disabled || isLoading || dictationState === 'processing'}
             title={isActive ? 'Stop dictation' : 'Voice input'}
             aria-label={isActive ? 'Stop dictation' : 'Voice input'}
-            className="w-9 h-9 rounded-xl flex items-center justify-center transition-all disabled:opacity-40 hover:bg-white/[.06]"
+            className="flex h-9 w-9 items-center justify-center rounded-xl transition-all hover:bg-[var(--bg-card2)] disabled:opacity-40"
             style={{
               color: isActive ? 'var(--accent3)' : 'var(--text-muted-read)',
-              background: isActive ? 'rgba(255,255,255,.06)' : 'transparent',
+              background: isActive ? 'var(--bg-card2)' : 'transparent',
             }}
           >
             <Mic size={16} className={isActive ? 'animate-pulse' : ''} />

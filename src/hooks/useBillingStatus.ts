@@ -29,6 +29,7 @@ export function useBillingStatus() {
     loading,
     eliteActive: status?.eliteActive ?? false,
     premiumActive: status?.premiumActive ?? false,
+    insiderAccess: status?.insiderAccess ?? false,
     refresh,
   };
 }

@@ -1,7 +1,6 @@
 'use client';
 
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { useRouter } from 'next/navigation';
 import { Zap, Lock, AlertTriangle, RefreshCw } from 'lucide-react';
 import AtmosphereBackground from '@/components/ui/AtmosphereBackground';
 import EliteAmbientCanvas from '@/components/ui/EliteAmbientCanvas';
@@ -83,7 +82,7 @@ function InsiderAlertsSidebar() {
   return (
     <>
       <div
-        className="insider-alerts-sidebar flex flex-col border-b lg:border-b-0 lg:border-r min-h-0 max-h-[38vh] lg:max-h-none lg:w-[min(380px,36%)] lg:max-w-[420px] lg:flex-shrink-0"
+        className="insider-alerts-sidebar flex max-h-[38vh] min-h-0 w-full flex-shrink-0 flex-col overflow-hidden border-b lg:h-full lg:max-h-full lg:w-[min(380px,36%)] lg:max-w-[420px] lg:border-b-0 lg:border-r"
         style={{ borderColor: 'rgba(234,179,8,.12)' }}
       >
         <div className="px-4 py-2.5 border-b flex-shrink-0" style={{ borderColor: 'rgba(234,179,8,.08)' }}>
@@ -97,11 +96,11 @@ function InsiderAlertsSidebar() {
           <div className="flex items-center gap-2 min-w-0">
             <AlertTriangle size={16} className="text-yellow-400 flex-shrink-0" />
             <div className="min-w-0">
-              <span className="text-base font-semibold block" style={{ color: '#fde047' }}>
+              <span className="insider-kicker block text-base font-semibold">
                 Live Alerts
               </span>
               {lastUpdated && (
-                <span className="text-xs block truncate" style={{ color: 'rgba(255,255,255,.65)' }}>
+                <span className="block truncate text-xs" style={{ color: 'var(--text-muted)' }}>
                   Updated {lastUpdated.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
                 </span>
               )}
@@ -111,17 +110,17 @@ function InsiderAlertsSidebar() {
             type="button"
             onClick={() => void loadAlerts()}
             disabled={alertsLoading}
-            className="w-8 h-8 rounded-lg flex items-center justify-center transition-all hover:opacity-80 hover:bg-yellow-400/15 disabled:opacity-40 flex-shrink-0"
-            style={{ background: 'rgba(234,179,8,.12)', color: '#fde047' }}
+            className="insider-kicker flex h-8 w-8 flex-shrink-0 items-center justify-center rounded-lg transition-all hover:bg-yellow-400/15 hover:opacity-80 disabled:opacity-40"
+            style={{ background: 'rgba(234,179,8,.12)' }}
             title="Refresh alerts"
           >
             <RefreshCw size={14} className={alertsLoading ? 'animate-spin' : ''} />
           </button>
         </div>
 
-        <div className="flex-1 overflow-y-auto px-4 py-3 space-y-2.5">
+        <div className="min-h-0 flex-1 space-y-2.5 overflow-y-auto overscroll-contain px-4 py-3" data-lenis-prevent>
           {alerts.length === 0 && !alertsLoading && (
-            <p className="text-sm text-center py-8 leading-relaxed" style={{ color: 'rgba(255,255,255,.55)' }}>
+            <p className="py-8 text-center text-sm leading-relaxed" style={{ color: 'var(--text-muted)' }}>
               No alerts yet for this category. Scanner runs once per day.
             </p>
           )}
@@ -149,30 +148,30 @@ function InsiderAlertsSidebar() {
               <div className="flex items-center justify-between gap-2 flex-wrap">
                 <div className="flex items-center gap-1.5 flex-wrap">
                   <span
-                    className="font-mono uppercase text-xs font-semibold px-2 py-0.5 rounded"
-                    style={{ background: 'rgba(234,179,8,.2)', color: '#fde047' }}
+                    className="insider-kicker rounded px-2 py-0.5 font-mono text-xs font-semibold uppercase"
+                    style={{ background: 'rgba(234,179,8,.2)' }}
                   >
                     {alert.chain}
                   </span>
                   <span
                     className="text-xs px-2 py-0.5 rounded capitalize font-medium"
-                    style={{ background: 'rgba(255,255,255,.1)', color: 'rgba(255,255,255,.85)' }}
+                    style={{ background: 'var(--bg-card2)', color: 'var(--text-muted)' }}
                   >
                     {alert.kind.replace(/_/g, ' ')}
                   </span>
                 </div>
-                <span className="text-sm font-medium tabular-nums" style={{ color: 'rgba(255,255,255,.7)' }}>
+                <span className="text-sm font-medium tabular-nums" style={{ color: 'var(--text-muted)' }}>
                   {new Date(alert.detectedAt).toLocaleTimeString([], {
                     hour: '2-digit',
                     minute: '2-digit',
                   })}
                 </span>
               </div>
-              <p className="text-sm leading-relaxed" style={{ color: 'rgba(255,255,255,.92)' }}>
+              <p className="text-sm leading-relaxed" style={{ color: 'var(--text)' }}>
                 {alert.summary}
               </p>
               {alert.amountUsd != null && alert.amountUsd > 0 && (
-                <p className="text-sm font-bold" style={{ color: '#fde047' }}>
+                <p className="insider-kicker text-sm font-bold">
                   ~${alert.amountUsd >= 1_000_000
                     ? `${(alert.amountUsd / 1_000_000).toFixed(1)}M`
                     : `${(alert.amountUsd / 1000).toFixed(0)}K`}
@@ -184,8 +183,7 @@ function InsiderAlertsSidebar() {
                   target="_blank"
                   rel="noreferrer"
                   onClick={(e) => e.stopPropagation()}
-                  className="inline-flex items-center gap-1 text-sm font-medium underline-offset-2 transition-colors hover:text-yellow-300"
-                  style={{ color: '#facc15' }}
+                  className="insider-kicker inline-flex items-center gap-1 text-sm font-medium underline-offset-2 transition-opacity hover:opacity-80"
                 >
                   View source
                   {/* <span className="font-mono opacity-80">· {alert.txHash.slice(0, 12)}…</span> */}
@@ -203,7 +201,7 @@ function InsiderAlertsSidebar() {
 
 function InsiderWorkspace() {
   return (
-    <div className="h-screen flex flex-col relative overflow-hidden insider-shell">
+    <div className="insider-shell relative flex h-screen flex-col overflow-hidden" data-lenis-prevent>
       <AtmosphereBackground variant="insider" />
       <EliteAmbientCanvas />
       <AppHeader surface="insider" />
@@ -218,7 +216,6 @@ function InsiderWorkspace() {
 }
 
 export default function InsiderPage() {
-  const router = useRouter();
   const { openPlansModal } = usePlansModal();
 
   const [access, setAccess] = useState<'loading' | 'locked' | 'granted'>('loading');
@@ -277,26 +274,14 @@ export default function InsiderPage() {
     return (
       <div className="min-h-screen flex flex-col relative">
         <AtmosphereBackground variant="insider" />
-        <header className="app-header flex-shrink-0 px-5 py-3 flex items-center justify-between relative z-20">
-          <button onClick={() => router.push('/app')} className="flex items-center gap-2">
-            <span className="text-xl">⛓</span>
-            <span className="font-bold text-sm" style={{ color: 'var(--text)' }}>ChainPulse</span>
-          </button>
-          <span
-            className="text-xs px-2 py-0.5 rounded-md font-mono flex items-center gap-1.5"
-            style={{ background: 'rgba(234,179,8,.12)', color: '#facc15' }}
-          >
-            <Zap size={11} /> Insider
-          </span>
-        </header>
+        <AppHeader surface="insider" />
 
         <main className="flex-1 flex items-center justify-center p-8 sm:p-12 relative z-10">
           <div
             className="insider-gate-card w-full max-w-lg rounded-[2rem] px-10 py-12 sm:px-12 sm:py-14 text-center space-y-8 border"
             style={{
-              background: 'linear-gradient(165deg, rgba(22,28,45,.92) 0%, rgba(12,16,28,.95) 100%)',
-              borderColor: 'rgba(234,179,8,.22)',
-              backdropFilter: 'blur(24px)',
+              background: 'var(--bg-card)',
+              borderColor: 'rgba(234,179,8,.35)',
             }}
           >
             <div
@@ -307,11 +292,11 @@ export default function InsiderPage() {
                 boxShadow: '0 12px 32px rgba(202,138,4,.15)',
               }}
             >
-              <Lock size={28} className="text-yellow-400" />
+              <Lock size={28} className="insider-kicker" />
             </div>
 
             <div className="space-y-3">
-              <h1 className="text-2xl sm:text-3xl font-bold text-white tracking-tight">Insider Bot</h1>
+              <h1 className="text-2xl font-semibold tracking-[-0.025em] sm:text-3xl" style={{ color: 'var(--text)' }}>Insider Bot</h1>
               <p className="text-sm sm:text-base leading-relaxed max-w-sm mx-auto" style={{ color: 'var(--text-muted)' }}>
                 Smart-money alerts for Elite members. Proactive signals, not reactive queries.
               </p>
@@ -325,7 +310,7 @@ export default function InsiderPage() {
                 'Unlimited messages',
               ].map((b) => (
                 <div key={b} className="insider-gate-feature flex items-center gap-3">
-                  <Zap size={13} className="text-yellow-400 flex-shrink-0" />
+                  <Zap size={13} className="insider-kicker flex-shrink-0" />
                   {b}
                 </div>
               ))}
@@ -343,7 +328,7 @@ export default function InsiderPage() {
               Get Elite access — ₹2,499 / 3 months
             </button>
 
-            <div className="pt-4 border-t space-y-4" style={{ borderColor: 'rgba(255,255,255,.08)' }}>
+            <div className="pt-4 border-t space-y-4" style={{ borderColor: 'var(--border)' }}>
               <p className="text-sm font-medium" style={{ color: 'var(--text-muted)' }}>
                 Have an invite code?
               </p>
@@ -365,7 +350,7 @@ export default function InsiderPage() {
                   disabled={redeemLoading || !inviteCode.trim()}
                   className="insider-gate-cta px-8 py-3.5 rounded-2xl text-sm font-semibold text-white disabled:opacity-40 disabled:cursor-not-allowed"
                   style={{
-                    background: 'linear-gradient(135deg, #6366f1, #7c3aed)',
+                    background: 'linear-gradient(135deg, #334861, #4a6280)',
                     boxShadow: '0 6px 20px rgba(99,102,241,.3)',
                   }}
                 >

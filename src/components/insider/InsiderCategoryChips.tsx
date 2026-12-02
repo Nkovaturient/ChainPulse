@@ -34,7 +34,7 @@ export default function InsiderCategoryChips({ value, onChange, className = '' }
             style={{
               background: active ? 'rgba(234,179,8,.18)' : 'rgba(234,179,8,.04)',
               border: `1px solid ${active ? 'rgba(234,179,8,.35)' : 'rgba(234,179,8,.12)'}`,
-              color: active ? '#facc15' : 'var(--text-muted)',
+              color: active ? 'var(--insider-chip-active, #8a6a12)' : 'var(--text-muted)',
             }}
           >
             {INSIDER_CATEGORY_LABELS[cat]}

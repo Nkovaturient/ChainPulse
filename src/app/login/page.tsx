@@ -64,8 +64,8 @@ function LoginForm() {
 
         <Field label="Email" type="email" value={email} onChange={setEmail} placeholder="you@example.com" disabled={loading} />
 
-        <div className="space-y-1.5">
-          <label className="block text-xs font-medium" style={{ color: '#8892a4' }}>Password</label>
+        <div>
+          <label className="field-label">Password</label>
           <div className="relative">
             <input
               type={showPwd ? 'text' : 'password'}
@@ -74,40 +74,31 @@ function LoginForm() {
               placeholder="••••••••"
               disabled={loading}
               required
-              className="w-full px-4 py-3 pr-12 rounded-xl text-sm text-white placeholder-white/20 border outline-none transition-all"
-              style={{ background: 'rgba(255,255,255,.05)', borderColor: 'rgba(255,255,255,.1)' }}
-              onFocus={(e) => (e.currentTarget.style.borderColor = 'rgba(99,102,241,.6)')}
-              onBlur={(e) => (e.currentTarget.style.borderColor = 'rgba(255,255,255,.1)')}
+              className="field-input pr-14"
+              autoComplete="current-password"
             />
             <button
               type="button"
               onClick={() => setShowPwd((v) => !v)}
-              className="absolute right-3 top-1/2 -translate-y-1/2 text-xs"
-              style={{ color: '#8892a4' }}
+              className="absolute right-3 top-1/2 -translate-y-1/2 font-mono text-[10px] uppercase tracking-[0.1em] text-[#5f6a78] transition-colors hover:text-[#253241]"
             >
               {showPwd ? 'Hide' : 'Show'}
             </button>
           </div>
         </div>
 
-        {(error || oauthError) && (
-          <div className="rounded-xl px-4 py-3 text-xs text-red-300 border border-red-500/20"
-            style={{ background: 'rgba(239,68,68,.08)' }}>
-            {error || oauthError}
-          </div>
-        )}
+        {(error || oauthError) && <div className="auth-error">{error || oauthError}</div>}
 
         <button
           type="submit"
           disabled={loading || !email || !password}
-          className="w-full py-3 rounded-xl font-semibold text-sm text-white transition-all disabled:opacity-40 flex items-center justify-center gap-2 mt-2"
-          style={{ background: loading ? 'rgba(99,102,241,.5)' : 'linear-gradient(135deg, #6366f1, #8b5cf6)' }}
+          className="btn-auth mt-1"
         >
-          {loading && <span className="w-4 h-4 border-2 border-white/30 border-t-white rounded-full animate-spin" />}
+          {loading && <span className="h-4 w-4 animate-spin rounded-full border-2 border-white/30 border-t-white" />}
           {loading ? 'Signing in…' : 'Sign in'}
         </button>
 
-        <p className="text-center text-xs mt-4" style={{ color: '#8892a4' }}>
+        <p className="mt-2 text-center text-xs text-[#5f6a78]">
           No account?{' '}
           <button
             type="button"
@@ -115,7 +106,7 @@ function LoginForm() {
               const n = params.get('next');
               router.push(n ? `/signup?next=${encodeURIComponent(n)}` : '/signup');
             }}
-            className="text-indigo-400 hover:text-indigo-300 font-medium transition-colors">
+            className="font-medium text-[#334861] underline underline-offset-2 transition-colors hover:text-[#253241]">
             Create one
           </button>
         </p>
@@ -128,7 +119,7 @@ function LoginFallback() {
   return (
     <AuthShell title="Welcome back" subtitle="Sign in to your ChainPulse account">
       <div className="flex justify-center py-12">
-        <span className="w-8 h-8 border-2 border-white/20 border-t-indigo-400 rounded-full animate-spin" />
+        <span className="h-7 w-7 animate-spin rounded-full border-2 border-[#e3e5da] border-t-[#334861]" />
       </div>
     </AuthShell>
   );
@@ -149,8 +140,8 @@ function Field({
   onChange: (v: string) => void; placeholder: string; disabled?: boolean;
 }) {
   return (
-    <div className="space-y-1.5">
-      <label className="block text-xs font-medium" style={{ color: '#8892a4' }}>{label}</label>
+    <div>
+      <label className="field-label">{label}</label>
       <input
         type={type}
         value={value}
@@ -158,10 +149,7 @@ function Field({
         placeholder={placeholder}
         disabled={disabled}
         required
-        className="w-full px-4 py-3 rounded-xl text-sm text-white placeholder-white/20 border outline-none transition-all"
-        style={{ background: 'rgba(255,255,255,.05)', borderColor: 'rgba(255,255,255,.1)' }}
-        onFocus={(e) => (e.currentTarget.style.borderColor = 'rgba(99,102,241,.6)')}
-        onBlur={(e) => (e.currentTarget.style.borderColor = 'rgba(255,255,255,.1)')}
+        className="field-input"
       />
     </div>
   );
