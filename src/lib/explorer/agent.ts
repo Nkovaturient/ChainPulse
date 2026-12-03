@@ -2,11 +2,11 @@
  * Explorer-scoped agent: answers natural-language questions about a specific wallet.
  * Snapshot-first architecture — tools only for drill-down the snapshot lacks.
  */
-import Anthropic from '@anthropic-ai/sdk';
 import type { Language } from '@/types';
 import { buildExplorerSystem, languageName } from '@/lib/agent-prompts';
-import { MODELS, TOKEN_BUDGETS, CONTEXT_LIMITS } from '@/lib/agent-config';
-import { trimHistoryForModel } from '@/lib/history-context';
+import { TOKEN_BUDGETS } from '@/lib/agent-config';
+import { completeChat } from '@/lib/chat-completion';
+import { reasoningEffortFor, type ChatModelSpec, type Complexity } from '@/lib/chat-models';
 import { CHAINS, type ChainKey, isChainKey } from './chains';
 import {
   getNativeBalance,
@@ -16,59 +16,7 @@ import {
 import { fetchNativePrices } from './valuation';
 import type { WalletReport } from './types';
 
-function getClient() {
-  return new Anthropic({ apiKey: process.env.ANTHROPIC_API_KEY });
-}
-
-const TOOL_DEFS: Anthropic.Tool[] = [
-  {
-    name: 'get_native_balance',
-    description:
-      'Current native-token balance for this wallet on one chain.\n' +
-      'Returns: chain, amount (human-readable), symbol (ETH/BNB/POL/AVAX), pricePerUnit, usdValue.\n' +
-      'USE WHEN: snapshot per-chain balance is missing/stale, or user asks about one chain in isolation.\n' +
-      'DO NOT USE: when snapshot already has accurate perChain.totalUsd for that chain.',
-    input_schema: {
-      type: 'object',
-      properties: {
-        chain: { type: 'string', enum: CHAINS.map((c) => c.key) },
-      },
-      required: ['chain'],
-    },
-  },
-  {
-    name: 'get_recent_transactions',
-    description:
-      'Native transactions for this wallet on one chain (newest first).\n' +
-      'Returns: hash, from, to, valueNative, valueUsd, timestamp, direction (in/out).\n' +
-      'USE WHEN: "biggest tx", "last activity", "what did this wallet do recently", time-bounded activity.\n' +
-      'DO NOT USE: ERC-20 token history (use get_token_transfers).',
-    input_schema: {
-      type: 'object',
-      properties: {
-        chain: { type: 'string', enum: CHAINS.map((c) => c.key) },
-        limit: { type: 'number', description: 'Max 25. Default 10.', default: 10 },
-      },
-      required: ['chain'],
-    },
-  },
-  {
-    name: 'get_token_transfers',
-    description:
-      'ERC-20 token transfers for this wallet on one chain (newest first).\n' +
-      'Returns: token symbol, amount, from, to, timestamp, direction.\n' +
-      'USE WHEN: stablecoin holdings/flows, airdrop detection, "what tokens", DeFi interaction history.\n' +
-      'DO NOT USE: native ETH/gas txs (use get_recent_transactions).',
-    input_schema: {
-      type: 'object',
-      properties: {
-        chain: { type: 'string', enum: CHAINS.map((c) => c.key) },
-        limit: { type: 'number', description: 'Max 100. Default 25.', default: 25 },
-      },
-      required: ['chain'],
-    },
-  },
-];
+type DrillTool = 'get_native_balance' | 'get_recent_transactions' | 'get_token_transfers';
 
 function wrapPayload(source: string, data: unknown): string {
   return JSON.stringify({ source, fetchedAt: new Date().toISOString(), data });
@@ -79,7 +27,7 @@ interface ExecResult {
   error?: { key: string; msg: string };
 }
 
-async function executeTool(name: string, input: unknown, address: string): Promise<ExecResult> {
+async function executeTool(name: DrillTool, input: unknown, address: string): Promise<ExecResult> {
   const args = (input ?? {}) as Record<string, unknown>;
   const chain = String(args.chain ?? '');
   if (!isChainKey(chain)) {
@@ -114,8 +62,10 @@ async function executeTool(name: string, input: unknown, address: string): Promi
         const transfers = await getTokenTransfers(address, chain, limit);
         return { payload: wrapPayload('etherscan', transfers) };
       }
-      default:
-        return { payload: wrapPayload('explorer', { error: `unknown tool: ${name}` }) };
+      default: {
+        const exhaustive: never = name;
+        return { payload: wrapPayload('explorer', { error: `unknown tool: ${exhaustive}` }) };
+      }
     }
   } catch (err) {
     const msg = err instanceof Error ? err.message : 'fetch failed';
@@ -129,7 +79,24 @@ export interface ExplorerAgentResult {
   iterations: number;
 }
 
-const MAX_ITERATIONS = CONTEXT_LIMITS.maxAgentIterations;
+function drillToolsForQuery(query: string): DrillTool[] {
+  const tools: DrillTool[] = [];
+  if (/\b(tx|txs|transaction|transactions|activity|biggest|largest|last week|recent)\b/i.test(query)) {
+    tools.push('get_recent_transactions');
+  }
+  if (/\b(token|tokens|transfer|transfers|stablecoin|erc-?20|airdrop|holdings?)\b/i.test(query)) {
+    tools.push('get_token_transfers');
+  }
+  if (/\b(balance|native)\b/i.test(query)) tools.push('get_native_balance');
+  return tools;
+}
+
+function chainsForDrilldown(query: string, snapshot: WalletReport): ChainKey[] {
+  const named = chainKeysFromQuery(query);
+  if (named?.length) return named.slice(0, 2);
+  const top = [...snapshot.perChain].sort((a, b) => b.totalUsd - a.totalUsd)[0];
+  return top ? [top.chain] : [];
+}
 
 export async function runExplorerAgent(
   address: string,
@@ -137,67 +104,37 @@ export async function runExplorerAgent(
   snapshot: WalletReport,
   history: Array<{ role: 'user' | 'assistant'; text: string }>,
   language: Language,
+  model: ChatModelSpec,
+  complexity: Complexity,
 ): Promise<ExplorerAgentResult> {
-  const client = getClient();
-
-  const trimmed = trimHistoryForModel(history);
-  const historyMessages: Anthropic.MessageParam[] = trimmed.map((h) => ({
-    role: h.role, content: h.text,
-  }));
-  const messages: Anthropic.MessageParam[] = [
-    ...historyMessages,
-    { role: 'user', content: query },
-  ];
-
   const errors: Record<string, string> = {};
-  let summary = '';
-  let iterations = 0;
+  const tools = drillToolsForQuery(query);
+  const chains = tools.length ? chainsForDrilldown(query, snapshot) : [];
+  const prefetched: unknown[] = [];
 
-  for (let i = 0; i < MAX_ITERATIONS; i++) {
-    iterations = i + 1;
-    let response: Anthropic.Message;
-    try {
-      response = await client.messages.create({
-        model: MODELS.agent,
-        max_tokens: TOKEN_BUDGETS.explorer,
-        system: buildExplorerSystem(address, languageName(language), snapshot),
-        tools: TOOL_DEFS,
-        messages,
-      });
-    } catch (err) {
-      errors.agent = err instanceof Error ? err.message : 'agent call failed';
-      break;
+  for (const chain of chains) {
+    for (const name of tools) {
+      const limit = name === 'get_token_transfers' ? 12 : 8;
+      const result = await executeTool(name, { chain, limit }, address);
+      if (result.error) errors[result.error.key] = result.error.msg;
+      prefetched.push(JSON.parse(result.payload) as unknown);
     }
-
-    messages.push({ role: 'assistant', content: response.content });
-
-    const textPieces = response.content
-      .filter((b): b is Anthropic.TextBlock => b.type === 'text')
-      .map((b) => b.text.trim())
-      .filter(Boolean);
-    if (textPieces.length) summary = textPieces.join('\n\n');
-
-    if (response.stop_reason !== 'tool_use') break;
-    const toolBlocks = response.content.filter(
-      (b): b is Anthropic.ToolUseBlock => b.type === 'tool_use',
-    );
-    if (!toolBlocks.length) break;
-
-    const results = await Promise.all(
-      toolBlocks.map(async (tb) => {
-        const r = await executeTool(tb.name, tb.input, address);
-        if (r.error) errors[r.error.key] = r.error.msg;
-        return {
-          type: 'tool_result' as const,
-          tool_use_id: tb.id,
-          content: r.payload,
-        };
-      }),
-    );
-    messages.push({ role: 'user', content: results });
   }
 
-  return { summary: summary.trim(), errors, iterations };
+  const system = `${buildExplorerSystem(address, languageName(language), snapshot)}
+
+This turn has no tool calls. Answer only from the snapshot above and the prefetched rows in the user message. If a figure is absent, say so.`;
+
+  const summary = await completeChat({
+    model,
+    system,
+    history,
+    user: `User asked: '${query}'.\n\nPrefetched rows (cite these, do not invent others):\n${JSON.stringify(prefetched)}`,
+    maxCompletionTokens: TOKEN_BUDGETS.explorer,
+    reasoningEffort: reasoningEffortFor(model, complexity),
+  });
+
+  return { summary: summary.trim(), errors, iterations: 1 };
 }
 
 export function chainKeysFromQuery(query: string): ChainKey[] | undefined {

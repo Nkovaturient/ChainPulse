@@ -638,6 +638,15 @@ body {
   box-shadow: var(--shadow), 0 0 0 3px rgba(51, 72, 97, 0.12);
 }
 
+@keyframes model-menu-in {
+  from { opacity: 0; transform: translateY(6px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+.model-menu {
+  transform-origin: bottom left;
+  animation: model-menu-in 0.18s var(--ease-out-expo) both;
+}
+
 .composer-shell--insider { border-color: rgba(232, 217, 181, 0.28); }
 .composer-shell--insider:focus-within {
   border-color: rgba(232, 217, 181, 0.5);

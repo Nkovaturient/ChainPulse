@@ -46,7 +46,7 @@ interface InsiderChatContextValue {
   openSession: (id: string) => Promise<void>;
   newSession: () => Promise<string>;
   deleteSession: (id: string) => Promise<void>;
-  sendMessage: (query: string) => Promise<void>;
+  sendMessage: (query: string, modelId: string) => Promise<void>;
   reloadSessions: () => Promise<void>;
   setFeedback: (messageId: string, value: FeedbackValue) => Promise<void>;
 }
@@ -120,7 +120,7 @@ export function InsiderChatProvider({ children }: { children: React.ReactNode })
     }
   }, [activeSessionId]);
 
-  const sendMessage = useCallback(async (query: string) => {
+  const sendMessage = useCallback(async (query: string, modelId: string) => {
     if (!query.trim() || busy) return;
 
     let sid = activeSessionId;
@@ -140,7 +140,7 @@ export function InsiderChatProvider({ children }: { children: React.ReactNode })
       const res = await fetch('/api/insider/query', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ query, language: 'en', sessionId: sid, category }),
+        body: JSON.stringify({ query, language: 'en', sessionId: sid, category, model: modelId }),
       });
       const data = (await res.json()) as {
         summary?: string;

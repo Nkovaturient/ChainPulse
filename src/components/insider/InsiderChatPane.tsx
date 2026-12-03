@@ -8,9 +8,11 @@ import InsiderSessionSidebar, { InsiderSidebarToggle } from '@/components/inside
 import { useInsiderChat } from '@/contexts/InsiderChatContext';
 import { useInsiderCategory } from '@/contexts/InsiderCategoryContext';
 import { categoryHintPrompts } from '@/lib/insider/categories';
+import { useChatModel } from '@/hooks/useChatModel';
 
 export default function InsiderChatPane() {
   const { messages, messagesLoading, busy, sendMessage } = useInsiderChat();
+  const { modelId, selectModel } = useChatModel('insider');
   const { category, setCategory } = useInsiderCategory();
   const [input, setInput] = useState('');
   const [sidebarOpen, setSidebarOpen] = useState(true);
@@ -59,7 +61,7 @@ export default function InsiderChatPane() {
                   <button
                     key={s}
                     type="button"
-                    onClick={() => void sendMessage(s)}
+                    onClick={() => void sendMessage(s, modelId)}
                     className="text-left text-sm leading-relaxed px-3.5 py-3 rounded-xl border transition-all hover:opacity-80"
                     style={{
                       background: 'rgba(234,179,8,.04)',
@@ -83,7 +85,7 @@ export default function InsiderChatPane() {
               value={input}
               onChange={setInput}
               onSubmit={() => {
-                void sendMessage(input);
+                void sendMessage(input, modelId);
                 setInput('');
               }}
               placeholder="Ask anything about smart-money flows…"
@@ -91,6 +93,8 @@ export default function InsiderChatPane() {
               isLoading={busy}
               variant="insider"
               rows={1}
+              modelId={modelId}
+              onModelChange={selectModel}
             />
           </div>
         </div>

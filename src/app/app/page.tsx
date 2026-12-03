@@ -12,12 +12,14 @@ import AppHeader from '@/components/layout/AppHeader';
 import ChainMark from '@/components/brand/ChainMark';
 import { t } from '@/lib/translations';
 import { ChatProvider, useChat } from '@/contexts/ChatContext';
+import { useChatModel } from '@/hooks/useChatModel';
 import { usePlansModal } from '@/contexts/PlansModalContext';
 import type { Language } from '@/types';
 
 function AppPageContent() {
   const params = useSearchParams();
-  const { sendMessage, newSession, activeSessionId, messages, quota } = useChat();
+  const { sendMessage, newSession, activeSessionId, messages, messagesLoading, quota } = useChat();
+  const { modelId, selectModel } = useChatModel('console');
   const { openPlansModal } = usePlansModal();
 
   const [query, setQuery] = useState('');
@@ -31,12 +33,12 @@ function AppPageContent() {
     setIsLoading(true);
     setQuery('');
     try {
-      const result = await sendMessage(q, lang);
+      const result = await sendMessage(q, lang, modelId);
       if (result?.language) setLang(result.language);
     } finally {
       setIsLoading(false);
     }
-  }, [lang, sendMessage]);
+  }, [lang, modelId, sendMessage]);
 
   // Auto-submit ?q= param from dashboard quick actions
   useEffect(() => {
@@ -93,7 +95,7 @@ function AppPageContent() {
 
           {/* Message thread — scrolls independently */}
           <div className="relative min-h-0 flex-1 overflow-y-auto overscroll-contain" data-lenis-prevent>
-            <div className="w-full max-w-3xl mx-auto px-4 pb-4">
+            <div className={`mx-auto w-full max-w-3xl px-4 ${messages.length === 0 && !messagesLoading ? 'flex min-h-full items-center justify-center py-8' : 'pb-4'}`}>
               <ChatThread lang={lang} onHintClick={handleSubmit} />
             </div>
           </div>
@@ -140,6 +142,8 @@ function AppPageContent() {
                 onSubmit={handleSubmit}
                 isLoading={isLoading}
                 disabled={quota.blocked}
+                modelId={modelId}
+                onModelChange={selectModel}
               />
             </div>
           </div>

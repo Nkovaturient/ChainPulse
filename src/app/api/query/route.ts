@@ -1,9 +1,8 @@
-import { classifyIntent, runAgentLoop } from '@/lib/agent';
-import { fetchPrices } from '@/lib/fetchers/coingecko';
-import { fetchWhaleTransactions } from '@/lib/fetchers/etherscan';
-import { fetchSolanaTransactions } from '@/lib/fetchers/solscan';
-import { fetchDefiTVL, fetchStakingYields } from '@/lib/fetchers/defillama';
-import { fetchCryptoNews } from '@/lib/fetchers/news';
+import { classifyIntent } from '@/lib/agent';
+import { fetchForIntents } from '@/lib/fetch-intents';
+import { assertChatModelReady, ChatModelError } from '@/lib/chat-completion';
+import { reasoningEffortFor, resolveChatModel } from '@/lib/chat-models';
+import { TOKEN_BUDGETS } from '@/lib/agent-config';
 import { generateSummary, type HistoryTurn } from '@/lib/summarizer';
 import { getSessionUser } from '@/lib/auth';
 import { prisma } from '@/lib/db';
@@ -15,27 +14,19 @@ import {
 } from '@/lib/chat-storage';
 import { computeEntitlements } from '@/lib/tier';
 import { checkAndConsumeQuota } from '@/lib/rate-limit';
-import type {
-  PriceData,
-  WhaleTransaction,
-  NewsItem,
-  DefiProtocol,
-  StakingPool,
-  QueryResponse,
-  Language,
-} from '@/types';
+import type { QueryResponse, Language } from '@/types';
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
 
 export async function POST(req: Request) {
-  let body: { query?: string; language?: Language; sessionId?: string };
+  let body: { query?: string; language?: Language; sessionId?: string; model?: string };
   try {
     body = await req.json();
   } catch {
     return Response.json({ error: 'Invalid JSON' }, { status: 400 });
   }
-  const { query, language: clientLang, sessionId: incomingSessionId } = body;
+  const { query, language: clientLang, sessionId: incomingSessionId, model: requestedModel } = body;
   if (!query || typeof query !== 'string' || query.length > 500) {
     return Response.json({ error: 'Invalid query' }, { status: 400 });
   }
@@ -67,6 +58,15 @@ export async function POST(req: Request) {
     }
   }
 
+  try {
+    assertChatModelReady();
+  } catch (err) {
+    if (err instanceof ChatModelError) {
+      return Response.json({ error: err.message }, { status: err.status });
+    }
+    throw err;
+  }
+
   let history: HistoryTurn[] = [];
   if (user && sessionId) history = await getRecentContext(sessionId, 4);
 
@@ -75,61 +75,25 @@ export async function POST(req: Request) {
     if (history.length === 0) await autoTitleSession(sessionId, query);
   }
 
-  // ── Route: classify intent + complexity ────────────────────────────────────
-  const route = await classifyIntent(query);
+  // Keyword route — no Claude classifier. Data fetches stay in code; the selected model only synthesizes.
+  const route = classifyIntent(query, clientLang);
   const lang: Language = route.language || clientLang || 'en';
+  const model = resolveChatModel(requestedModel, route.complexity);
+  const { data, errors } = await fetchForIntents(route);
 
-  // ── Branch on complexity ───────────────────────────────────────────────────
   let response: QueryResponse;
-
-  if (route.complexity === 'complex') {
-    const result = await runAgentLoop(query, lang, history);
-    response = {
-      ...result.data,
-      summary: result.summary,
-      language: lang,
-      errors: result.errors,
-    };
-  } else {
-    const [priceRes, whaleEthRes, whaleSolRes, defiRes, stakingRes, newsRes] =
-      await Promise.allSettled([
-        route.intents.includes('PRICE')
-          ? fetchPrices(route.coins.length ? route.coins : ['bitcoin', 'ethereum'])
-          : Promise.resolve([] as PriceData[]),
-        route.intents.includes('WHALE') ? fetchWhaleTransactions() : Promise.resolve([] as WhaleTransaction[]),
-        route.intents.includes('WHALE') ? fetchSolanaTransactions() : Promise.resolve([] as WhaleTransaction[]),
-        route.intents.includes('DEFI_TVL') ? fetchDefiTVL() : Promise.resolve([] as DefiProtocol[]),
-        route.intents.includes('STAKING') ? fetchStakingYields() : Promise.resolve([] as StakingPool[]),
-        route.intents.includes('NEWS') || route.intents.includes('GOVERNANCE')
-          ? fetchCryptoNews()
-          : Promise.resolve([] as NewsItem[]),
-      ]);
-
-    const errors: Record<string, string> = {};
-    const extract = <T>(res: PromiseSettledResult<T>, key: string): T | undefined => {
-      if (res.status === 'rejected') { errors[key] = 'Fetch failed'; return undefined; }
-      return res.value;
-    };
-
-    const priceData   = extract(priceRes,    'price')     as PriceData[]        | undefined;
-    const whaleEth    = extract(whaleEthRes, 'whale_eth') as WhaleTransaction[] | undefined;
-    const whaleSol    = extract(whaleSolRes, 'whale_sol') as WhaleTransaction[] | undefined;
-    const newsData    = extract(newsRes,     'news')      as NewsItem[]         | undefined;
-    const defiData    = extract(defiRes,     'defi')      as DefiProtocol[]     | undefined;
-    const stakingData = extract(stakingRes,  'staking')   as StakingPool[]      | undefined;
-
-    const whaleCombined = [...(whaleEth || []), ...(whaleSol || [])];
-
-    const data: Partial<QueryResponse> = {
-      price:   priceData    && priceData.length   ? priceData    : undefined,
-      whale:   whaleCombined.length               ? whaleCombined : undefined,
-      news:    newsData     && newsData.length    ? newsData     : undefined,
-      defi:    defiData     && defiData.length    ? defiData     : undefined,
-      staking: stakingData  && stakingData.length ? stakingData  : undefined,
-    };
-
-    const summary = await generateSummary(data, lang, query, history);
+  try {
+    const summary = await generateSummary(data, lang, query, history, {
+      model,
+      maxCompletionTokens: route.complexity === 'complex' ? TOKEN_BUDGETS.agent : TOKEN_BUDGETS.synthesize,
+      reasoningEffort: reasoningEffortFor(model, route.complexity),
+    });
     response = { ...data, summary, language: lang, errors };
+  } catch (err) {
+    if (err instanceof ChatModelError) {
+      return Response.json({ error: err.message }, { status: err.status });
+    }
+    throw err;
   }
 
   // ── Persist assistant message ──────────────────────────────────────────────

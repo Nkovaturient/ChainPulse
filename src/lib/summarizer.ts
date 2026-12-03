@@ -1,13 +1,8 @@
-import Anthropic from '@anthropic-ai/sdk';
 import type { Language, QueryResponse } from '@/types';
 import { buildSummarizerSystem, languageName } from '@/lib/agent-prompts';
-import { MODELS, TOKEN_BUDGETS } from '@/lib/agent-config';
 import { compactForModel } from '@/lib/compact-payload';
-import { trimHistoryForModel } from '@/lib/history-context';
-
-function getClient() {
-  return new Anthropic({ apiKey: process.env.ANTHROPIC_API_KEY });
-}
+import { ChatModelError, completeChat } from '@/lib/chat-completion';
+import type { ChatModelSpec, ReasoningEffort } from '@/lib/chat-models';
 
 export interface HistoryTurn {
   role: 'user' | 'assistant';
@@ -28,36 +23,30 @@ export async function generateSummary(
   language: Language,
   query: string,
   history: HistoryTurn[] = [],
+  options: {
+    model: ChatModelSpec;
+    maxCompletionTokens: number;
+    reasoningEffort: ReasoningEffort;
+  },
 ): Promise<string> {
+  const fallback = language === 'hi'
+    ? 'सारांश उपलब्ध नहीं है। कृपया डेटा कार्ड देखें।'
+    : language === 'bn'
+      ? 'সারাংশ উপলব্ধ নয়। অনুগ্রহ করে ডেটা কার্ড দেখুন।'
+      : 'Summary unavailable. Please review the data cards below.';
   try {
-    const trimmed = trimHistoryForModel(history);
-    const historyMessages: Anthropic.MessageParam[] = trimmed.map((h) => ({
-      role: h.role,
-      content: h.text,
-    }));
-
     const compactData = compactForModel(data);
-
-    const msg = await getClient().messages.create({
-      model: MODELS.synthesize,
-      max_tokens: TOKEN_BUDGETS.synthesize,
+    const text = await completeChat({
+      model: options.model,
       system: buildSummarizerSystem(languageName(language)),
-      messages: [
-        ...historyMessages,
-        {
-          role: 'user',
-          content: `User asked: '${query}'.\n\nFetched data (live — cite these numbers, do not invent others):\n${JSON.stringify(compactData)}`,
-        },
-      ],
+      history,
+      user: `User asked: '${query}'.\n\nFetched data (live — cite these numbers, do not invent others):\n${JSON.stringify(compactData)}`,
+      maxCompletionTokens: options.maxCompletionTokens,
+      reasoningEffort: options.reasoningEffort,
     });
-    const block = msg.content.find((b) => b.type === 'text');
-    if (block && block.type === 'text') return normalizeMarkdown(block.text);
-    return '';
-  } catch {
-    return language === 'hi'
-      ? 'सारांश उपलब्ध नहीं है। कृपया डेटा कार्ड देखें।'
-      : language === 'bn'
-        ? 'সারাংশ উপলব্ধ নয়। অনুগ্রহ করে ডেটা কার্ড দেখুন।'
-        : 'Summary unavailable. Please review the data cards below.';
+    return text ? normalizeMarkdown(text) : fallback;
+  } catch (err) {
+    if (err instanceof ChatModelError) throw err;
+    return fallback;
   }
 }

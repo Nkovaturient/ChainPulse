@@ -38,22 +38,22 @@ export default function ChatThread({ lang, onHintClick }: ChatThreadProps) {
 
   if (messages.length === 0) {
     return (
-      <div className="relative flex flex-col items-center justify-center py-20 text-center z-[2]">
+      <div className="relative z-[2] flex w-full max-w-[min(26rem,72vw)] flex-col items-center text-center">
         <ChainMark className="mb-4 h-9 w-9 animate-fade-up text-[var(--text)] opacity-40" />
-        <h3 className="text-base font-semibold mb-2 animate-fade-up delay-100" style={{ color: 'var(--text)' }}>
+        <h3 className="mb-2 text-lg font-semibold tracking-tight animate-fade-up delay-100 sm:text-xl" style={{ color: 'var(--text)' }}>
           Ask anything about crypto
         </h3>
-        <p className="text-sm max-w-xs leading-relaxed animate-fade-up delay-200" style={{ color: 'var(--text-muted)' }}>
+        <p className="max-w-sm text-[15px] leading-relaxed animate-fade-up delay-200" style={{ color: 'var(--text-muted)' }}>
           Prices, whale moves, DeFi TVL, staking yields, or news — in English, Hindi, or Bengali.
         </p>
-        <div className="mt-6 grid grid-cols-2 gap-2 max-w-xs w-full chip-stagger">
+        <div className="mt-7 grid w-full grid-cols-2 gap-3 chip-stagger">
           {HINTS.map((hint) => (
             <button
               key={hint}
               type="button"
               onClick={() => onHintClick?.(hint)}
-              className="px-3 py-2 rounded-xl text-xs text-center transition-all glass-panel hover:scale-[1.02]"
-              style={{ color: 'var(--text-muted)' }}
+              className="rounded-2xl px-4 py-3 text-center text-[15px] font-medium leading-snug transition-all glass-panel hover:scale-[1.02]"
+              style={{ color: 'var(--text)' }}
             >
               {hint}
             </button>

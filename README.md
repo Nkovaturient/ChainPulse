@@ -70,10 +70,11 @@ ChainPulse runs two agent surfaces with shared doctrine (`src/lib/agent-prompts.
 
 | Surface | Entry | Model path |
 |---------|-------|------------|
-| **Intelligence console** (`/app`) | `POST /api/query` | Haiku router → **simple** (parallel fetch + Haiku synthesizer) or **complex** (Sonnet tool loop, ≤3 turns) |
-| **Wallet explorer** (`/explorer`) | `POST /api/explorer/query` | Snapshot + Sonnet tool loop scoped to one address |
+| **Intelligence console** (`/app`) | `POST /api/query` | Keyword router → parallel fetch + selected Groq model (Auto: GPT-OSS 20B or 120B) |
+| **Wallet explorer** (`/explorer`) | `POST /api/explorer/query` | Snapshot + deterministic drill-down, then the selected Groq model |
+| **Insider** (`/insider`) | `POST /api/insider/query` | Cached alerts (+ live fetches when needed), then the selected Groq model |
 
-**Routing (console):** Haiku emits `{ intents, coins, language, complexity }`. Simple queries fan out to external APIs in parallel (zero LLM cost), then Haiku synthesizes from compact payload. Complex queries enter a Sonnet tool loop (max 3 iterations).
+**Routing (console):** A keyword router emits `{ intents, coins, language, complexity }` with no model call. Fetches still run in parallel, then the selected Groq model synthesizes from the compact payload. Auto uses GPT-OSS 20B for a single lookup and GPT-OSS 120B for comparisons and explanations.
 
 **Tools (console):** `get_prices` · `get_news` · `get_whale_transactions` · `get_defi_tvl` · `get_staking_yields` — each with structured descriptions (returns, use-when, synthesis hints).
 
@@ -213,8 +214,9 @@ npx prisma migrate deploy --config prisma.config.ts   # PostgreSQL + tracked wal
 npm run dev
 ```
 
-**Required:** `DATABASE_URL`, `JWT_SECRET`, `ANTHROPIC_API_KEY`  
+**Required:** `DATABASE_URL`, `JWT_SECRET`, `GROQ_API_KEY`  
 **Recommended:** `COINGECKO_API_KEY`, `ETHERSCAN_API_KEY`  
+`GROQ_API_KEY` is a Groq Cloud key on the free plan (no deposit). Console, Explorer, and Insider chat send a model id and the server calls `https://api.groq.com/openai/v1`. `ANTHROPIC_API_KEY` is not read by those routes.  
 **Billing (Razorpay):** `RAZORPAY_KEY_ID`, `RAZORPAY_KEY_SECRET`, `NEXT_PUBLIC_RAZORPAY_KEY_ID`, `RAZORPAY_WEBHOOK_SECRET`  
 **Optional:** `WISPR_API_KEY` (voice input — `fl-…` from Wispr Flow developers)
 

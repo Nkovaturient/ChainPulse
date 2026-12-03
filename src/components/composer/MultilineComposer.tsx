@@ -3,6 +3,7 @@
 import { useEffect, useRef } from 'react';
 import { ArrowUp, Mic } from 'lucide-react';
 import { useWisprDictation } from '@/hooks/useWisprDictation';
+import ModelSelect from '@/components/composer/ModelSelect';
 
 type Variant = 'default' | 'insider';
 
@@ -17,6 +18,8 @@ interface Props {
   disabled?: boolean;
   variant?: Variant;
   rows?: number;
+  modelId: string;
+  onModelChange: (id: string) => void;
 }
 
 export default function MultilineComposer({
@@ -30,6 +33,8 @@ export default function MultilineComposer({
   disabled = false,
   variant = 'default',
   rows = 2,
+  modelId,
+  onModelChange,
 }: Props) {
   const taRef = useRef<HTMLTextAreaElement>(null);
 
@@ -89,6 +94,7 @@ export default function MultilineComposer({
       />
       <div className="flex items-center justify-between px-3 pb-3 pt-1">
         <div className="flex items-center gap-1">
+          <ModelSelect value={modelId} onChange={onModelChange} disabled={disabled || isLoading} />
           {supported && (
             <button
               type="button"

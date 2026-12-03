@@ -4,6 +4,9 @@ import { prisma } from '@/lib/db';
 import { isEvmAddress } from '@/lib/explorer/address';
 import { buildWalletReport } from '@/lib/explorer/wallet';
 import { runExplorerAgent, chainKeysFromQuery } from '@/lib/explorer/agent';
+import { assertChatModelReady, ChatModelError } from '@/lib/chat-completion';
+import { resolveChatModel } from '@/lib/chat-models';
+import { classifyConsoleQuery } from '@/lib/query-heuristic';
 import { computeEntitlements } from '@/lib/tier';
 import { checkAndConsumeQuota } from '@/lib/rate-limit';
 import type { Language } from '@/types';
@@ -16,6 +19,7 @@ interface RequestBody {
   query?: string;
   language?: Language;
   history?: Array<{ role: 'user' | 'assistant'; text: string }>;
+  model?: string;
 }
 
 export async function POST(req: Request) {
@@ -29,7 +33,7 @@ export async function POST(req: Request) {
     return NextResponse.json({ error: 'Invalid JSON' }, { status: 400 });
   }
 
-  const { address, query, language = 'en', history = [] } = body;
+  const { address, query, language = 'en', history = [], model: requestedModel } = body;
   if (!address || !isEvmAddress(address)) {
     return NextResponse.json({ error: 'Valid EVM address required.' }, { status: 400 });
   }
@@ -55,9 +59,12 @@ export async function POST(req: Request) {
   }
 
   try {
+    assertChatModelReady();
     const chains = chainKeysFromQuery(query);
     const snapshot = await buildWalletReport(address, chains ? { chains } : {});
-    const result = await runExplorerAgent(address, query, snapshot, history, language);
+    const route = classifyConsoleQuery(query, language);
+    const model = resolveChatModel(requestedModel, route.complexity);
+    const result = await runExplorerAgent(address, query, snapshot, history, language, model, route.complexity);
 
     return NextResponse.json({
       summary: result.summary,
@@ -66,6 +73,9 @@ export async function POST(req: Request) {
       iterations: result.iterations,
     });
   } catch (e) {
+    if (e instanceof ChatModelError) {
+      return NextResponse.json({ error: e.message }, { status: e.status });
+    }
     console.error('[explorer/query]', e);
     return NextResponse.json({ error: 'Explorer query failed.' }, { status: 500 });
   }

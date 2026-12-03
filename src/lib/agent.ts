@@ -1,13 +1,10 @@
 import Anthropic from '@anthropic-ai/sdk';
 import type { IntentResult, Language, QueryResponse } from '@/types';
 import { TOOL_DEFS, executeTool } from '@/lib/agent-tools';
-import {
-  CLASSIFIER_SYSTEM,
-  buildResearchSystem,
-  languageName,
-} from '@/lib/agent-prompts';
+import { buildResearchSystem, languageName } from '@/lib/agent-prompts';
 import { MODELS, TOKEN_BUDGETS, CONTEXT_LIMITS } from '@/lib/agent-config';
 import { trimHistoryForModel } from '@/lib/history-context';
+import { classifyConsoleQuery } from '@/lib/query-heuristic';
 import type { HistoryTurn } from '@/lib/summarizer';
 
 function getClient() {
@@ -21,45 +18,9 @@ export interface RouteDecision extends IntentResult {
   complexity: Complexity;
 }
 
-const DEFAULT_ROUTE: RouteDecision = {
-  intents: ['PRICE'],
-  coins: ['bitcoin', 'ethereum'],
-  language: 'en',
-  complexity: 'simple',
-};
-
-// ─── 1. Classifier / Router ────────────────────────────────────────────────────
-
-export async function classifyIntent(query: string): Promise<RouteDecision> {
-  try {
-    const msg = await getClient().messages.create({
-      model: MODELS.router,
-      max_tokens: TOKEN_BUDGETS.router,
-      system: CLASSIFIER_SYSTEM,
-      messages: [{ role: 'user', content: query }],
-    });
-
-    const block = msg.content.find((b) => b.type === 'text');
-    if (!block || block.type !== 'text') return DEFAULT_ROUTE;
-
-    const text = block.text.trim().replace(/^```(?:json)?/i, '').replace(/```$/, '').trim();
-    const parsed = JSON.parse(text) as Partial<RouteDecision>;
-
-    return {
-      intents: Array.isArray(parsed.intents) && parsed.intents.length
-        ? (parsed.intents as IntentResult['intents'])
-        : DEFAULT_ROUTE.intents,
-      coins: Array.isArray(parsed.coins) && parsed.coins.length
-        ? parsed.coins
-        : DEFAULT_ROUTE.coins,
-      language: (['en', 'hi', 'bn'] as Language[]).includes(parsed.language as Language)
-        ? (parsed.language as Language)
-        : 'en',
-      complexity: parsed.complexity === 'complex' ? 'complex' : 'simple',
-    };
-  } catch {
-    return DEFAULT_ROUTE;
-  }
+/** Keyword router. Auto must not call Claude to classify. */
+export function classifyIntent(query: string, clientLang?: Language): RouteDecision {
+  return classifyConsoleQuery(query, clientLang);
 }
 
 // ─── 2. Agentic loop (complex queries) ─────────────────────────────────────────

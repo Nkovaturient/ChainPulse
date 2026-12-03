@@ -11,9 +11,11 @@ interface Props {
   onSubmit: (q: string) => void;
   isLoading: boolean;
   disabled?: boolean;
+  modelId: string;
+  onModelChange: (id: string) => void;
 }
 
-export default function QueryInput({ lang, query, setQuery, onSubmit, isLoading, disabled = false }: Props) {
+export default function QueryInput({ lang, query, setQuery, onSubmit, isLoading, disabled = false, modelId, onModelChange }: Props) {
   const tr = t(lang);
 
   const submit = () => {
@@ -32,6 +34,8 @@ export default function QueryInput({ lang, query, setQuery, onSubmit, isLoading,
         loadingLabel={tr.loading}
         isLoading={isLoading}
         disabled={disabled}
+        modelId={modelId}
+        onModelChange={onModelChange}
       />
 
     </div>

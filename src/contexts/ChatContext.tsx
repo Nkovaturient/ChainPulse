@@ -49,7 +49,7 @@ interface ChatContextValue {
   /** Delete a session */
   deleteSession: (id: string) => Promise<void>;
   /** Append an optimistic user message + fire query */
-  sendMessage: (query: string, lang: string) => Promise<QueryResponse | null>;
+  sendMessage: (query: string, lang: string, modelId: string) => Promise<QueryResponse | null>;
   /** Reload sessions list */
   reloadSessions: () => Promise<void>;
   /** Set thumbs feedback on a stored assistant message */
@@ -126,7 +126,7 @@ export function ChatProvider({ children }: { children: React.ReactNode }) {
     }
   }, [activeSessionId]);
 
-  const sendMessage = useCallback(async (query: string, lang: string): Promise<QueryResponse | null> => {
+  const sendMessage = useCallback(async (query: string, lang: string, modelId: string): Promise<QueryResponse | null> => {
     // Ensure we have an active session
     let sid = activeSessionId;
     if (!sid) {
@@ -155,7 +155,7 @@ export function ChatProvider({ children }: { children: React.ReactNode }) {
       const res = await fetch('/api/query', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ query, language: lang, sessionId: sid }),
+        body: JSON.stringify({ query, language: lang, sessionId: sid, model: modelId }),
       });
       if (res.status === 429) {
         const e = (await res.json().catch(() => ({}))) as { error?: string; resetAt?: string; limit?: number };

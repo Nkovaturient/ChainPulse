@@ -12,10 +12,14 @@ import {
 import { computeEntitlements } from '@/lib/tier';
 import { checkAndConsumeQuota } from '@/lib/rate-limit';
 import { getRecentAlerts } from '@/lib/insider/alerts';
-import { runInsiderAgentLoop } from '@/lib/insider/agent';
 import { classifyInsiderIntent } from '@/lib/insider/router';
 import { maybeRefreshSessionSummary } from '@/lib/insider/session-summary';
 import { synthesizeInsiderFromAlerts } from '@/lib/insider/synthesizer';
+import { fetchForIntents } from '@/lib/fetch-intents';
+import { assertChatModelReady, ChatModelError } from '@/lib/chat-completion';
+import { reasoningEffortFor, resolveChatModel } from '@/lib/chat-models';
+import { TOKEN_BUDGETS } from '@/lib/agent-config';
+import { buildEvidenceFromAgent, mergeEvidence } from '@/lib/insider/citations';
 import { hasInsiderAccess } from '@/lib/insider/access';
 import { isInsiderCategoryFilter, type InsiderCategoryFilter } from '@/lib/insider/categories';
 import type { InsiderEvidence, Language } from '@/types';
@@ -51,8 +55,9 @@ export async function POST(req: Request) {
     language?: Language;
     sessionId?: string;
     category?: string;
+    model?: string;
   };
-  const { query, language = 'en', sessionId: incomingSessionId, category: rawCategory } = body;
+  const { query, language = 'en', sessionId: incomingSessionId, category: rawCategory, model: requestedModel } = body;
   if (!query || typeof query !== 'string' || query.length > 500) {
     return NextResponse.json({ error: 'Invalid query.' }, { status: 400 });
   }
@@ -69,42 +74,58 @@ export async function POST(req: Request) {
     sessionId = created.id;
   }
 
+  try {
+    assertChatModelReady();
+  } catch (err) {
+    if (err instanceof ChatModelError) {
+      return NextResponse.json({ error: err.message }, { status: err.status });
+    }
+    throw err;
+  }
+
   const history = await getRecentContext(sessionId, 4);
   const sessionSummary = await getSessionSummary(sessionId);
 
   await addMessage(sessionId, 'user', query);
   if (history.length === 0) await autoTitleSession(sessionId, query);
 
-  const route = await classifyInsiderIntent(query);
+  const route = classifyInsiderIntent(query, language);
   const lang: Language = route.language || language;
+  const model = resolveChatModel(requestedModel, route.complexity);
+  const mode: 'simple' | 'complex' = route.complexity;
 
-  let summary: string;
-  let evidence: InsiderEvidence = { citations: [] };
+  const alerts = await getRecentAlerts(50, category);
+  let liveData: Awaited<ReturnType<typeof fetchForIntents>>['data'] | undefined;
   let errors: Record<string, string> = {};
-  let mode: 'simple' | 'complex' = route.complexity;
+  if (route.complexity === 'complex' && route.intents.length) {
+    const live = await fetchForIntents(route);
+    liveData = live.data;
+    errors = live.errors;
+  }
 
-  if (route.complexity === 'simple') {
-    const alerts = await getRecentAlerts(50, category);
-    try {
-      const result = await synthesizeInsiderFromAlerts(query, alerts, lang, history, category);
-      summary = result.summary;
-      evidence = result.evidence;
-    } catch (err) {
-      errors.synthesize = err instanceof Error ? err.message : 'synthesis failed';
-      summary = '';
-    }
-  } else {
-    const result = await runInsiderAgentLoop(query, lang, history, {
+  let summary = '';
+  let evidence: InsiderEvidence = { citations: [] };
+  try {
+    const result = await synthesizeInsiderFromAlerts(query, alerts, lang, history, category, {
+      model,
+      maxCompletionTokens: route.complexity === 'complex' ? TOKEN_BUDGETS.insider : TOKEN_BUDGETS.synthesize,
+      reasoningEffort: reasoningEffortFor(model, route.complexity),
+      liveData,
       sessionSummary,
-      category,
     });
     summary = result.summary;
-    evidence = result.evidence;
-    errors = result.errors;
+    evidence = liveData
+      ? mergeEvidence(result.evidence, buildEvidenceFromAgent(liveData, category))
+      : result.evidence;
+  } catch (err) {
+    if (err instanceof ChatModelError) {
+      return NextResponse.json({ error: err.message }, { status: err.status });
+    }
+    errors.synthesize = err instanceof Error ? err.message : 'synthesis failed';
   }
 
   const stored = await addMessage(sessionId, 'assistant', summary || '(no response)', evidence);
-  await maybeRefreshSessionSummary(sessionId);
+  await maybeRefreshSessionSummary(sessionId, model);
 
   return NextResponse.json({
     summary,

@@ -2,10 +2,11 @@
 import ChainMark from '@/components/brand/ChainMark';
 
 import { useEffect, useRef, useState } from 'react';
-import InlineComposer from '@/components/composer/InlineComposer';
+import MultilineComposer from '@/components/composer/MultilineComposer';
 import MarkdownBody from '@/components/MarkdownBody';
 import GlassPanel from '@/components/ui/GlassPanel';
 import { usePlansModal } from '@/contexts/PlansModalContext';
+import { useChatModel } from '@/hooks/useChatModel';
 import type { Language } from '@/types';
 
 interface ChatTurn {
@@ -29,6 +30,7 @@ const SUGGESTIONS = [
 
 export default function ExplorerChat({ address, lang }: Props) {
   const { openPlansModal } = usePlansModal();
+  const { modelId, selectModel } = useChatModel('explorer');
   const [turns, setTurns] = useState<ChatTurn[]>([]);
   const [input, setInput] = useState('');
   const [busy, setBusy] = useState(false);
@@ -58,7 +60,7 @@ export default function ExplorerChat({ address, lang }: Props) {
       const res = await fetch('/api/explorer/query', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ address, query: text, language: lang, history }),
+        body: JSON.stringify({ address, query: text, language: lang, history, model: modelId }),
       });
       const data = (await res.json()) as { summary?: string; error?: string; resetAt?: string };
       if (res.status === 429) {
@@ -161,13 +163,16 @@ export default function ExplorerChat({ address, lang }: Props) {
         </div>
       ) : (
         <div className="p-3 border-t border-[var(--glass-border)]">
-          <InlineComposer
+          <MultilineComposer
             value={input}
             onChange={setInput}
             onSubmit={() => void send(input)}
             placeholder="Ask anything about this wallet…"
             submitLabel="Ask"
             isLoading={busy}
+            rows={1}
+            modelId={modelId}
+            onModelChange={selectModel}
           />
         </div>
       )}

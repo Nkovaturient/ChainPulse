@@ -1,9 +1,6 @@
-import Anthropic from '@anthropic-ai/sdk';
-import {
-  INSIDER_LIMITS,
-  MODELS,
-  TOKEN_BUDGETS,
-} from '@/lib/agent-config';
+import { INSIDER_LIMITS, TOKEN_BUDGETS } from '@/lib/agent-config';
+import { completeChat } from '@/lib/chat-completion';
+import type { ChatModelSpec } from '@/lib/chat-models';
 import {
   countSessionMessages,
   getMessagesForSummary,
@@ -11,10 +8,6 @@ import {
   setSessionSummary,
   type StoredMessage,
 } from '@/lib/chat-storage';
-
-function getClient() {
-  return new Anthropic({ apiKey: process.env.ANTHROPIC_API_KEY });
-}
 
 function formatMessagesForSummary(messages: StoredMessage[]): string {
   return messages
@@ -35,7 +28,7 @@ function truncateSummary(text: string): string {
   return text.slice(0, max - 1) + '…';
 }
 
-export async function maybeRefreshSessionSummary(sessionId: string): Promise<void> {
+export async function maybeRefreshSessionSummary(sessionId: string, model: ChatModelSpec): Promise<void> {
   const count = await countSessionMessages(sessionId);
   if (count <= INSIDER_LIMITS.summaryTriggerMessages) return;
 
@@ -48,34 +41,26 @@ export async function maybeRefreshSessionSummary(sessionId: string): Promise<voi
   if (olderMessages.length === 0 && !existing) return;
 
   const transcript = formatMessagesForSummary(olderMessages);
-  const client = getClient();
 
-  const response = await client.messages.create({
-    model: MODELS.synthesize,
-    max_tokens: TOKEN_BUDGETS.insiderSummary,
-    thinking: { type: 'disabled' },
-    system: `You compress chat transcripts into brief session memory for a crypto insider bot.
+  try {
+    const text = await completeChat({
+      model,
+      system: `You compress chat transcripts into brief session memory for a crypto insider bot.
 Rules:
 - Summarize conversation topics and user intent only.
 - When a message is marked [User rejected this response], note what the user disliked in one short phrase.
 - Do NOT invent prices, addresses, tx hashes, or on-chain facts.
 - Output plain text only, under ${INSIDER_LIMITS.summaryMaxChars} characters.`,
-    messages: [
-      {
-        role: 'user',
-        content: existing
-          ? `Prior summary:\n${existing}\n\nNew messages to fold in:\n${transcript}`
-          : `Summarize this conversation:\n${transcript}`,
-      },
-    ],
-  });
-
-  const text = response.content
-    .filter((b): b is Anthropic.TextBlock => b.type === 'text')
-    .map((b) => b.text.trim())
-    .join('\n')
-    .trim();
-
-  if (!text) return;
-  await setSessionSummary(sessionId, truncateSummary(text));
+      history: [],
+      user: existing
+        ? `Prior summary:\n${existing}\n\nNew messages to fold in:\n${transcript}`
+        : `Summarize this conversation:\n${transcript}`,
+      maxCompletionTokens: TOKEN_BUDGETS.insiderSummary,
+      reasoningEffort: 'low',
+    });
+    if (!text) return;
+    await setSessionSummary(sessionId, truncateSummary(text));
+  } catch (err) {
+    console.error('[insider-summary]', err instanceof Error ? err.name : 'error');
+  }
 }
