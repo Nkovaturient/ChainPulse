@@ -31,7 +31,7 @@ export default function ClosingCTA() {
         <h2 id="cta-title" className="display-hero mx-auto mt-5 max-w-3xl !text-[clamp(2.1rem,5.2vw,4rem)] text-[#eceee6]">
           <SplitText text="One question is enough" stagger={0.05} />
           <span className="block font-serif-display font-normal italic text-[#dce0fb]">
-            <SplitText text="to judge it." stagger={0.05} />
+            {/* <SplitText text="to prove it." stagger={0.05} /> */}
           </span>
         </h2>
 

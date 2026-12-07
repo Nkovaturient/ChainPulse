@@ -84,9 +84,7 @@ export default function Hero() {
           <div className="lg:col-span-5 lg:pb-2">
             <Reveal delay={0.45} y={14} blur={4}>
               <p className="lede max-w-md text-[#5d6878]">
-                ChainPulse reads prices, whale moves, DeFi TVL, staking yields and sourced news
-                server-side — then answers in the language you asked, with the numbers and where
-                they came from.
+                ChainPulse - Bringing the pulse of blockchain news on your radar.
               </p>
             </Reveal>
 
